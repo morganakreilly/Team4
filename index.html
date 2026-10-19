@@ -399,6 +399,7 @@ footer a:hover{color:var(--accent); transform:translateX(3px)}
       <a href="#challenges">Challenges</a>
       <a href="#resources">Resources</a>
       <a href="#wbs">WBS</a>
+      <a href="#schedule">Schedule</a>
       <a href="#team">Team</a>
       <a href="#documents">Documents</a>
       <span id="indicator"></span>
@@ -650,6 +651,274 @@ footer a:hover{color:var(--accent); transform:translateX(3px)}
   </div>
 </section>
 
+<!-- SCHEDULE (GANTT) -->
+<style>
+#schedule{
+  --g1:#2a78d6; --g2:#eb6834; --g3:#1baf7a; --g4:#eda100; --g5:#e87ba4; --g6:#008300;
+  --gl:318px; --rowh:38px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) #schedule{ --g1:#3987e5; --g2:#d95926; --g3:#199e70; --g4:#c98500; --g5:#d55181; --g6:#008300; }
+}
+:root[data-theme="dark"] #schedule{ --g1:#3987e5; --g2:#d95926; --g3:#199e70; --g4:#c98500; --g5:#d55181; --g6:#008300; }
+
+#schedule .g-bar{display:flex; flex-wrap:wrap; align-items:center; gap:14px 26px; margin-top:34px}
+#schedule .g-legend{display:flex; flex-wrap:wrap; gap:8px 20px; margin:0; padding:0; list-style:none; flex:1 1 520px}
+#schedule .g-legend li{display:inline-flex; align-items:center; gap:8px; font-family:var(--f-display); font-weight:600; font-size:.8rem; color:var(--body)}
+#schedule .g-sw{width:11px; height:11px; border-radius:3px; flex-shrink:0; background:var(--c)}
+#schedule .g-dia{width:11px; height:11px; transform:rotate(45deg); background:var(--ink); border-radius:1px; flex-shrink:0}
+#schedule .g-dia.hollow{background:transparent; box-shadow:inset 0 0 0 2px var(--ink)}
+#schedule .g-seg{display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; background:var(--surface)}
+#schedule .g-seg button{font-family:var(--f-display); font-weight:600; font-size:.8rem; padding:8px 16px; border:0; background:transparent; color:var(--body); cursor:pointer; transition:background .25s var(--ease), color .25s var(--ease)}
+#schedule .g-seg button[aria-pressed="true"]{background:var(--ink); color:var(--bg)}
+#schedule .g-seg button:not([aria-pressed="true"]):hover{background:var(--surface-2); color:var(--ink)}
+
+#schedule .g-panel{margin-top:18px; background:var(--surface); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); overflow:hidden}
+#schedule .g-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch}
+#schedule .g-body{position:relative; display:grid; grid-template-columns:var(--gl) minmax(700px,1fr); min-width:1018px}
+#schedule .g-row{display:contents}
+#schedule .g-lab, #schedule .g-trk{border-bottom:1px solid var(--line-soft); height:var(--rowh)}
+#schedule .g-lab{position:sticky; left:0; z-index:3; background:var(--surface); display:flex; align-items:center; padding:0 14px 0 18px; min-width:0}
+#schedule .g-lab span{font-family:var(--f-display); font-weight:500; font-size:.84rem; color:var(--ink); line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+#schedule .g-trk{position:relative}
+#schedule .g-row.task:hover .g-lab, #schedule .g-row.task:hover .g-trk{background:color-mix(in srgb, var(--accent) 6%, var(--surface))}
+#schedule .g-row.grp .g-lab, #schedule .g-row.grp .g-trk{background:var(--surface-2); height:34px}
+#schedule .g-row.grp .g-lab{gap:10px}
+#schedule .g-row.grp .g-lab b{font-family:var(--f-display); font-weight:700; font-size:.84rem; color:var(--ink); white-space:nowrap}
+#schedule .g-row.grp .g-lab em{font-style:normal; font-family:var(--f-mono); font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+#schedule .g-row.task .g-lab{padding-left:38px}
+#schedule .g-row.head .g-lab, #schedule .g-row.head .g-trk{height:40px; background:var(--surface)}
+#schedule .g-row.head .g-lab span{font-family:var(--f-mono); font-size:.64rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:500}
+#schedule .g-month{position:absolute; top:0; bottom:0; display:flex; align-items:center; padding-left:8px; font-family:var(--f-mono); font-size:.64rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted)}
+#schedule .g-overlay{position:absolute; top:0; bottom:0; left:var(--gl); right:0; pointer-events:none; z-index:1}
+#schedule .g-grid{position:absolute; top:0; bottom:0; width:1px; background:var(--line)}
+#schedule .g-today{position:absolute; top:0; bottom:0; width:2px; background:var(--ink); margin-left:-1px; z-index:2}
+#schedule .g-today i{position:absolute; top:9px; left:50%; transform:translateX(-50%); font-style:normal; font-family:var(--f-mono); font-size:.58rem; letter-spacing:.12em; text-transform:uppercase; background:var(--ink); color:var(--bg); padding:2px 7px; border-radius:4px; white-space:nowrap}
+
+#schedule .g-hit{position:absolute; top:0; bottom:0; z-index:2; outline-offset:-2px; border-radius:6px}
+#schedule .g-bar-m{position:absolute; left:0; right:0; top:11px; height:16px; border-radius:4px; overflow:hidden; background:color-mix(in srgb, var(--c) 36%, var(--surface))}
+#schedule .g-bar-m i{display:block; height:100%; background:var(--c); border-radius:4px 0 0 4px; box-shadow:2px 0 0 var(--surface)}
+#schedule .g-bar-m i.full{border-radius:4px; box-shadow:none}
+#schedule .g-ms{position:absolute; top:50%; z-index:2; width:0; height:0}
+#schedule .g-ms .d{position:absolute; left:-7px; top:-7px; width:14px; height:14px; transform:rotate(45deg); background:var(--ink); border-radius:2px; box-shadow:0 0 0 2px var(--surface)}
+#schedule .g-ms.up .d{background:var(--surface); box-shadow:0 0 0 2px var(--surface), inset 0 0 0 2px var(--ink)}
+#schedule .g-ms .t{position:absolute; top:-9px; left:15px; font-family:var(--f-display); font-weight:600; font-size:.78rem; color:var(--ink); white-space:nowrap; line-height:18px}
+#schedule .g-ms.l .t{left:auto; right:15px}
+#schedule .g-hit.ms-hit{width:28px; margin-left:-14px}
+
+#schedule .g-note{margin-top:14px; font-size:.84rem; color:var(--muted); max-width:78ch}
+#schedule .g-table-wrap{display:none; overflow-x:auto}
+#schedule.tbl .g-scroll{display:none}
+#schedule.tbl .g-table-wrap{display:block}
+#schedule table{width:100%; border-collapse:collapse; font-size:.9rem; min-width:720px}
+#schedule caption{text-align:left; padding:16px 18px; font-family:var(--f-mono); font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted)}
+#schedule th{text-align:left; font-family:var(--f-mono); font-weight:500; font-size:.64rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); padding:10px 14px; border-bottom:1px solid var(--line); white-space:nowrap}
+#schedule td{padding:11px 14px; border-bottom:1px solid var(--line-soft); color:var(--body); vertical-align:middle}
+#schedule td.n{font-family:var(--f-mono); font-size:.76rem; color:var(--accent-ink); white-space:nowrap}
+#schedule td.t{color:var(--ink); font-family:var(--f-display); font-weight:600}
+#schedule td.d{font-variant-numeric:tabular-nums; white-space:nowrap}
+#schedule td .g-sw{display:inline-block; margin-right:8px; vertical-align:-1px}
+
+#g-tip{position:fixed; z-index:90; pointer-events:none; opacity:0; transform:translateY(4px); transition:opacity .15s var(--ease), transform .15s var(--ease);
+  background:var(--surface); color:var(--body); border:1px solid var(--line); border-radius:10px; padding:11px 14px; min-width:190px; max-width:290px;
+  box-shadow:var(--shadow-lift); font-family:var(--f-display); font-size:.82rem; line-height:1.45}
+#g-tip.on{opacity:1; transform:none}
+#g-tip b{display:block; color:var(--ink); font-size:.9rem; font-weight:700; line-height:1.3; margin-bottom:6px}
+#g-tip .r{display:flex; justify-content:space-between; gap:18px}
+#g-tip .r span:first-child{color:var(--muted)}
+#g-tip .r span:last-child{color:var(--ink); font-weight:600; text-align:right}
+@media (max-width:700px){ #schedule{--gl:190px} #schedule .g-row.task .g-lab{padding-left:26px} #schedule .g-lab span{white-space:normal; font-size:.78rem} }
+@media (prefers-reduced-motion: reduce){ #g-tip{transition:none} }
+</style>
+
+<section class="band" id="schedule">
+  <div class="wrap">
+    <span class="mono kicker" style="color:var(--accent-ink)">Schedule</span>
+    <h2 class="reveal" style="margin-top:10px">Project schedule</h2>
+    <p class="lede reveal" style="--d:60ms">Semester 1 timeline for the six work breakdown groups, from kickoff through the first integrated demo in January. Hover or focus any bar for dates and progress.</p>
+
+    <div class="g-bar reveal" style="--d:100ms">
+      <ul class="g-legend" aria-label="Legend">
+        <li><span class="g-sw" style="--c:var(--g1)"></span>1.0 Enclosure &amp; Mech</li>
+        <li><span class="g-sw" style="--c:var(--g2)"></span>2.0 Power</li>
+        <li><span class="g-sw" style="--c:var(--g3)"></span>3.0 Mesh Network</li>
+        <li><span class="g-sw" style="--c:var(--g4)"></span>4.0 Phone &amp; Connectivity</li>
+        <li><span class="g-sw" style="--c:var(--g5)"></span>5.0 Sensors</li>
+        <li><span class="g-sw" style="--c:var(--g6)"></span>6.0 Integration</li>
+        <li><span class="g-dia hollow"></span>Milestone</li>
+      </ul>
+      <div class="g-seg" role="group" aria-label="View">
+        <button type="button" id="g-btn-chart" aria-pressed="true">Chart</button>
+        <button type="button" id="g-btn-table" aria-pressed="false">Table</button>
+      </div>
+    </div>
+
+    <div class="g-panel reveal" style="--d:140ms">
+      <div class="g-scroll"><div class="g-body" id="g-body" role="img" aria-label="Gantt chart of the Mesh Beacon schedule. A table view is available with the Table button."></div></div>
+      <div class="g-table-wrap"><table id="g-table"></table></div>
+    </div>
+    <p class="g-note">Solid fill shows work completed; the lighter remainder is still to do. Dates after September are planning estimates built from the milestone schedule, and progress reflects the Week 5 report (September 30).</p>
+  </div>
+</section>
+<div id="g-tip" role="tooltip"></div>
+
+<script>
+(function(){
+  var DAY = 86400000;
+  function D(s){ var p = s.split('-'); return Date.UTC(+p[0], +p[1]-1, +p[2]); }
+  var START = D('2026-08-24'), END = D('2027-02-01'), SPAN = END - START;
+  var GROUPS = [
+    {id:'1', name:'Enclosure & Mech',     owner:'Sean Whitley'},
+    {id:'2', name:'Power System',         owner:'Jacob Volkers'},
+    {id:'3', name:'Mesh Network',         owner:'Sky Braley'},
+    {id:'4', name:'Phone & Connectivity', owner:'Mia Haefner'},
+    {id:'5', name:'Sensors & Telemetry',  owner:'Reagan Wright'},
+    {id:'6', name:'Integration & Demo',   owner:'Morgan Reilly'}
+  ];
+  // g = group index (1-6), p = percent complete (as of the Week 5 report)
+  var TASKS = [
+    {g:1, n:'Sizing reference & CAD model',      s:'2026-09-09', e:'2026-10-16', p:70},
+    {g:1, n:'Antenna mount & extension design',             s:'2026-10-05', e:'2026-11-13', p:0},
+    {g:1, n:'Verify fit with real parts; print enclosure',  s:'2026-10-12', e:'2026-12-04', p:0},
+    {g:2, n:'Select power parts',                           s:'2026-09-16', e:'2026-10-16', p:50},
+    {g:2, n:'Order parts; bench-test charging',    s:'2026-10-12', e:'2026-12-04', p:0},
+    {g:2, n:'Verify USB-C phone charging under load',       s:'2026-11-16', e:'2026-12-11', p:0},
+    {g:3, n:'Order RAK4631 WisBlock starter kit',           s:'2026-09-23', e:'2026-09-30', p:100},
+    {g:3, n:'Configure mesh & Serial Module',               s:'2026-10-05', e:'2026-11-06', p:0},
+    {g:3, n:'Bench range test & multi-hop relay',           s:'2026-11-02', e:'2026-12-11', p:0},
+    {g:4, n:'Stand up ESP32 WiFi AP & web UI',              s:'2026-10-05', e:'2026-11-20', p:0},
+    {g:4, n:'Serial bridge & battery monitor',   s:'2026-11-09', e:'2026-12-04', p:0},
+    {g:4, n:'WiFi password & field-usability guide',        s:'2026-12-01', e:'2026-12-18', p:0},
+    {g:5, n:'Order RAK1901 / RAK1902 sensors',              s:'2026-09-23', e:'2026-09-30', p:100},
+    {g:5, n:'Environmental telemetry on mesh',   s:'2026-11-02', e:'2026-12-04', p:0},
+    {g:6, n:'Define demo “definition of done”',             s:'2026-11-02', e:'2026-11-20', p:0},
+    {g:6, n:'Assemble subsystems per wiring netlist',       s:'2026-12-07', e:'2027-01-08', p:0},
+    {g:6, n:'End-to-end demo & range test',  s:'2027-01-04', e:'2027-01-29', p:0}
+  ];
+  // d = marker date, when = text shown in the tooltip, side = label side
+  var MILESTONES = [
+    {n:'CDP',               full:'Capstone Design Proposal',    d:'2026-09-08', when:'Submitted Sep 8, 2026', done:true,  side:'r'},
+    {n:'PDR',               full:'Preliminary design review',   d:'2026-10-15', when:'Target: Oct 2026',      done:false, side:'l'},
+    {n:'CDR',               full:'Critical design review',      d:'2026-11-15', when:'Target: Nov 2026',      done:false, side:'r'},
+    {n:'Subsystems',  full:'Subsystem milestones',        d:'2026-12-15', when:'Target: Dec 2026',      done:false, side:'r'},
+    {n:'First demo',        full:'First integration & demo',    d:'2027-01-15', when:'Target: Jan 2027',      done:false, side:'r'}
+  ];
+
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function fmt(t){ var d = new Date(t); return MON[d.getUTCMonth()] + ' ' + d.getUTCDate(); }
+  function fmtY(t){ return fmt(t) + ', ' + new Date(t).getUTCFullYear(); }
+  function pct(t){ return Math.max(0, Math.min(100, (t - START) / SPAN * 100)); }
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function status(p){ return p >= 100 ? 'Complete' : (p > 0 ? 'In progress · ' + p + '%' : 'Planned'); }
+  function weeks(s, e){ return Math.max(1, Math.round((e - s + DAY) / (7 * DAY))); }
+
+  var body = document.getElementById('g-body');
+  var tip = document.getElementById('g-tip');
+  var html = '';
+
+  // header: month labels
+  var months = '', grid = '';
+  for (var y = 2026, m = 8; ; ){
+    var t = Date.UTC(y, m, 1);
+    if (t >= END) break;
+    var left = pct(t);
+    if (t > START){ grid += '<span class="g-grid" style="left:' + left + '%"></span>'; }
+    var next = Date.UTC(m === 11 ? y + 1 : y, (m + 1) % 12, 1);
+    var right = pct(Math.min(next, END));
+    months += '<span class="g-month" style="left:' + left + '%; width:' + (right - left) + '%">' + MON[m] + (m === 0 ? ' ' + y : '') + '</span>';
+    m++; if (m > 11){ m = 0; y++; }
+  }
+  html += '<div class="g-row head"><div class="g-lab"><span>Task</span></div><div class="g-trk">' + months + '</div></div>';
+
+  // milestone row
+  var ms = '';
+  MILESTONES.forEach(function(k, i){
+    var x = pct(D(k.d));
+    ms += '<div class="g-ms ' + (k.done ? '' : 'up ') + (k.side === 'l' ? 'l' : '') + '" style="left:' + x + '%"><span class="d"></span><span class="t">' + esc(k.n) + '</span></div>';
+    ms += '<div class="g-hit ms-hit" tabindex="0" data-k="m' + i + '" style="left:' + x + '%" aria-label="' + esc(k.full + '. ' + k.when) + '"></div>';
+  });
+  html += '<div class="g-row grp"><div class="g-lab"><b>Milestones</b></div><div class="g-trk"></div></div>';
+  html += '<div class="g-row task"><div class="g-lab"><span>Design reviews &amp; demo</span></div><div class="g-trk">' + ms + '</div></div>';
+
+  GROUPS.forEach(function(gr, gi){
+    html += '<div class="g-row grp" style="--c:var(--g' + (gi+1) + ')"><div class="g-lab"><span class="g-sw" style="flex-shrink:0"></span><b>' + gr.id + '.0 ' + esc(gr.name) + '</b><em>' + esc(gr.owner) + '</em></div><div class="g-trk"></div></div>';
+    TASKS.forEach(function(k, ti){
+      if (k.g !== gi + 1) return;
+      var s = D(k.s), e = D(k.e) + DAY;
+      var l = pct(s), w = pct(e) - l;
+      html += '<div class="g-row task" style="--c:var(--g' + k.g + ')"><div class="g-lab" title="' + esc(k.n) + '"><span>' + esc(k.n) + '</span></div><div class="g-trk">' +
+        '<div class="g-hit" tabindex="0" data-k="t' + ti + '" style="left:' + l + '%; width:' + w + '%; min-width:12px" aria-label="' + esc(gr.id + '.0 ' + gr.name + ': ' + k.n + ', ' + fmt(s) + ' to ' + fmt(e - DAY) + ', ' + status(k.p)) + '">' +
+        '<div class="g-bar-m"><i class="' + (k.p >= 100 ? 'full' : '') + '" style="width:' + k.p + '%"></i></div></div></div></div>';
+    });
+  });
+
+  var now = Date.now();
+  var today = (now >= START && now <= END) ? '<span class="g-today" style="left:' + pct(now) + '%"><i>Today</i></span>' : '';
+  html += '<div class="g-overlay">' + grid + today + '</div>';
+  body.innerHTML = html;
+
+  // table view
+  var rows = '<caption>All scheduled work · progress as of the Week 5 report</caption><thead><tr><th>WBS</th><th>Task</th><th>Owner</th><th>Start</th><th>End</th><th>Weeks</th><th>Status</th></tr></thead><tbody>';
+  MILESTONES.forEach(function(k){
+    rows += '<tr><td class="n">◆</td><td class="t">' + esc(k.full) + '</td><td>Team</td><td class="d" colspan="2">' + esc(k.when) + '</td><td class="d">—</td><td>' + (k.done ? '✓ Complete' : '○ Upcoming') + '</td></tr>';
+  });
+  GROUPS.forEach(function(gr, gi){
+    var n = 0;
+    TASKS.forEach(function(k){
+      if (k.g !== gi + 1) return; n++;
+      var s = D(k.s), e = D(k.e);
+      rows += '<tr><td class="n"><span class="g-sw" style="--c:var(--g' + k.g + ')"></span>' + gr.id + '.' + n + '</td><td class="t">' + esc(k.n) + '</td><td>' + esc(gr.owner) + '</td><td class="d">' + fmtY(s) + '</td><td class="d">' + fmtY(e) + '</td><td class="d">' + weeks(s, e) + '</td><td>' + (k.p >= 100 ? '✓ ' : (k.p > 0 ? '◐ ' : '○ ')) + status(k.p) + '</td></tr>';
+    });
+  });
+  document.getElementById('g-table').innerHTML = rows + '</tbody>';
+
+  // view toggle
+  var root = document.getElementById('schedule');
+  var bc = document.getElementById('g-btn-chart'), bt = document.getElementById('g-btn-table');
+  function setView(t){ root.classList.toggle('tbl', t); bc.setAttribute('aria-pressed', t ? 'false' : 'true'); bt.setAttribute('aria-pressed', t ? 'true' : 'false'); hide(); }
+  bc.addEventListener('click', function(){ setView(false); });
+  bt.addEventListener('click', function(){ setView(true); });
+
+  // tooltip
+  function content(key){
+    var i = +key.slice(1);
+    if (key.charAt(0) === 'm'){
+      var k = MILESTONES[i];
+      return '<b>' + esc(k.full) + '</b><div class="r"><span>Milestone</span><span>' + esc(k.when) + '</span></div><div class="r"><span>Status</span><span>' + (k.done ? 'Complete' : 'Upcoming') + '</span></div>';
+    }
+    var t = TASKS[i], g = GROUPS[t.g - 1], s = D(t.s), e = D(t.e);
+    return '<b>' + esc(t.n) + '</b>' +
+      '<div class="r"><span>' + t.g + '.0 ' + esc(g.name) + '</span><span>' + esc(g.owner) + '</span></div>' +
+      '<div class="r"><span>Dates</span><span>' + fmt(s) + ' – ' + fmtY(e) + '</span></div>' +
+      '<div class="r"><span>Duration</span><span>' + weeks(s, e) + (weeks(s, e) === 1 ? ' week' : ' weeks') + '</span></div>' +
+      '<div class="r"><span>Status</span><span>' + status(t.p) + '</span></div>';
+  }
+  function place(x, y){
+    var r = tip.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
+    var left = x + 16, top = y + 16;
+    if (left + r.width > vw - 8) left = x - r.width - 16;
+    if (left < 8) left = 8;
+    if (top + r.height > vh - 8) top = y - r.height - 16;
+    if (top < 8) top = 8;
+    tip.style.left = left + 'px'; tip.style.top = top + 'px';
+  }
+  function show(el, x, y){ tip.innerHTML = content(el.getAttribute('data-k')); tip.classList.add('on'); place(x, y); }
+  function hide(){ tip.classList.remove('on'); }
+  body.addEventListener('mousemove', function(e){
+    var el = e.target.closest ? e.target.closest('.g-hit') : null;
+    if (el) show(el, e.clientX, e.clientY); else hide();
+  });
+  body.addEventListener('mouseleave', hide);
+  body.addEventListener('focusin', function(e){
+    var el = e.target.closest('.g-hit'); if (!el) return;
+    var r = el.getBoundingClientRect(); show(el, r.left + Math.min(r.width, 60), r.top + r.height / 2);
+  });
+  body.addEventListener('focusout', hide);
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') hide(); });
+  window.addEventListener('scroll', hide, {passive:true});
+})();
+</script>
+
 <!-- TEAM -->
 <section class="band" id="team">
   <div class="wrap split">
@@ -767,6 +1036,7 @@ footer a:hover{color:var(--accent); transform:translateX(3px)}
         <ul>
           <li><a href="#resources">Resources &amp; SMEs</a></li>
           <li><a href="#wbs">Work breakdown</a></li>
+          <li><a href="#schedule">Schedule</a></li>
           <li><a href="#team">Team</a></li>
           <li><a href="#documents">Documents</a></li>
         </ul>
