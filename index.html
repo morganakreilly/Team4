@@ -146,7 +146,7 @@ img{max-width:100%; display:block}
 .burger[aria-expanded="true"] span:nth-child(2){opacity:0}
 .burger[aria-expanded="true"] span:nth-child(3){transform:translateY(-4.5px) rotate(-45deg)}
 
-@media (max-width:940px){
+@media (max-width:1080px){
   .burger{display:grid}
   .links{
     position:fixed; top:0; right:0; height:100dvh; width:min(320px,84vw);
@@ -167,7 +167,7 @@ img{max-width:100%; display:block}
   }
   #scrim.on{opacity:1; pointer-events:auto}
 }
-@media (min-width:941px){ #scrim{display:none} }
+@media (min-width:1081px){ #scrim{display:none} }
 
 #top{
   position:relative; background:var(--navy); color:#fff; overflow:hidden;
@@ -379,6 +379,43 @@ footer a:hover{color:var(--accent); transform:translateX(3px)}
   .rule.hero-anim{transform:scaleX(1)}
   .draw{stroke-dashoffset:0}
 }
+/* build progress log */
+.log{list-style:none; padding:0; margin:34px 0 0; display:grid; gap:18px}
+.log .card h3, .log > li h3{font-size:1.12rem}
+.log .when{font-family:var(--f-mono); font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; color:var(--accent-ink); display:block; margin-bottom:10px}
+.ticks{list-style:none; padding:0; margin:12px 0 0; display:grid; gap:8px}
+.ticks li{position:relative; padding-left:20px; font-size:.95rem; line-height:1.6}
+.ticks li::before{content:""; position:absolute; left:2px; top:.72em; width:8px; height:2px; background:var(--accent); border-radius:2px}
+.card.next{border-color:color-mix(in srgb, var(--accent) 55%, var(--line)); background:color-mix(in srgb, var(--accent) 6%, var(--surface))}
+section.band.alt .card.next{background:color-mix(in srgb, var(--accent) 6%, var(--bg))}
+.parts{width:100%; border-collapse:collapse; font-size:.9rem; margin-top:10px}
+.parts td{padding:7px 0; border-bottom:1px solid var(--line-soft); vertical-align:top}
+.parts td.p{text-align:right; font-family:var(--f-mono); font-size:.82rem; color:var(--ink); white-space:nowrap; padding-left:12px}
+.parts tr.sum td{border-bottom:0; font-family:var(--f-display); font-weight:700; color:var(--ink)}
+.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.stat .big{display:block; font-family:var(--f-display); font-weight:800; font-size:clamp(1.9rem,3.4vw,2.4rem); color:var(--ink); letter-spacing:-.03em; line-height:1}
+.stat .big small{font-size:.5em; font-weight:700; color:var(--muted); margin-left:4px; letter-spacing:0}
+.stat p{margin-top:10px}
+
+/* system block diagram */
+#approach{--radio:#257de0}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #approach{--radio:#5aa0ec} }
+:root[data-theme="dark"] #approach{--radio:#5aa0ec}
+.bd-panel{stroke-width:1.2}
+.bd-panel.pw{fill:color-mix(in srgb, var(--accent) 6%, transparent); stroke:color-mix(in srgb, var(--accent) 38%, transparent)}
+.bd-panel.cm{fill:color-mix(in srgb, var(--radio) 6%, transparent); stroke:color-mix(in srgb, var(--radio) 38%, transparent)}
+.bd-box{fill:var(--surface); stroke:var(--line); stroke-width:1.5}
+.bd-t{font-family:var(--f-display); font-weight:700; font-size:15px; fill:var(--ink)}
+.bd-s{font-family:var(--f-display); font-weight:500; font-size:12px; fill:var(--muted)}
+.bd-l{font-family:var(--f-mono); font-size:11.5px; fill:var(--muted); letter-spacing:.03em}
+.bd-pl{font-family:var(--f-mono); font-size:11px; font-weight:600; letter-spacing:.14em; fill:var(--accent-ink)}
+.bd-pl.cm{fill:var(--radio)}
+.bd-p{stroke:var(--accent); stroke-width:2; fill:none}
+.bd-d{stroke:var(--ink); stroke-width:2; fill:none}
+.bd-r{stroke:var(--radio); stroke-width:2; fill:none; stroke-dasharray:6 5}
+.bd-hp{fill:var(--accent)}
+.bd-hd{fill:var(--ink)}
+.bd-hr{fill:var(--radio)}
 </style>
 
 <div id="progress"></div>
@@ -400,6 +437,7 @@ footer a:hover{color:var(--accent); transform:translateX(3px)}
       <a href="#resources">Resources</a>
       <a href="#wbs">WBS</a>
       <a href="#schedule">Schedule</a>
+      <a href="#updates">Progress</a>
       <a href="#team">Team</a>
       <a href="#documents">Documents</a>
       <span id="indicator"></span>
@@ -431,6 +469,7 @@ footer a:hover{color:var(--accent); transform:translateX(3px)}
     <div class="cta-row hero-anim" style="--d:600ms">
       <a class="btn primary" href="#team">Meet the team <span class="arw">&rarr;</span></a>
       <a class="btn ghost" href="#overview">Read the proposal <span class="arw">&rarr;</span></a>
+      <a class="btn ghost" href="#updates">Latest progress <span class="arw">&rarr;</span></a>
       <a class="btn ghost" href="weekly.html">Weekly status reports <span class="arw">&rarr;</span></a>
     </div>
   </div>
@@ -448,7 +487,7 @@ footer a:hover{color:var(--accent); transform:translateX(3px)}
     <div>
       <h2 class="reveal">What we're building</h2>
       <p class="lede reveal" style="--d:80ms">
-        The goal is to build a working prototype of a portable, self-charging mesh network node that can be deployed by one person to provide emergency communication capability in areas where cellular service is unavailable. The deliverable is a backpack-sized unit that charges itself from solar power and allows phones to connect to a decentralized mesh network via Bluetooth, enabling multi-hop messaging across 2–5 mile ranges per hop.
+        The goal is to build a working prototype of a portable, self-charging mesh network node that can be deployed by one person to provide emergency communication capability in areas where cellular service is unavailable. The deliverable is a backpack-sized unit that charges itself from solar power and lets phones and laptops join a decentralized mesh network through the unit's own Wi-Fi hotspot (no app needed), enabling multi-hop messaging across 2–5 mile ranges per hop.
       </p>
       <p class="body-copy reveal" style="--d:140ms">
         This semester focuses on proof-of-concept with off-the-shelf components: getting the enclosure, solar charging system, LoRa radio, phone connectivity, and environmental sensors working together in one integrated unit. Next semester will add fail-safes, redundancy, and a universal power-input conversion system for the hardened final version.
@@ -457,7 +496,7 @@ footer a:hover{color:var(--accent); transform:translateX(3px)}
         <div class="card">
           <span class="tag">Objective</span>
           <h3>Portable mesh node</h3>
-          <p>One person carries the unit to a site, it self-charges off solar, and phones connect via Bluetooth to join the mesh.</p>
+          <p>One person carries the unit to a site, it self-charges off solar, and phones connect over Wi-Fi in a web browser to join the mesh.</p>
         </div>
         <div class="card">
           <span class="tag">Target metric</span>
@@ -515,11 +554,161 @@ footer a:hover{color:var(--accent); transform:translateX(3px)}
         The project splits naturally into four independent workstreams, each led by a team member with relevant expertise. Subsystems are built separately this semester, then integrated into one unit for final testing.
       </p>
       <div class="grid g2 reveal" style="--d:120ms">
-        <div class="card"><span class="num">1</span><h3>Enclosure &amp; Mechanical</h3><p>3D-modeled and 3D-printed rugged enclosure (PLA) based on the AltaVox Beacon reference design. One-person portable with mounts for solar panel, battery, radio node, and charge ports.</p></div>
-        <div class="card"><span class="num">2</span><h3>Power System</h3><p>Off-the-shelf solar panel + lithium battery pack + charge controller. Designed to run the LoRa node continuously and charge a phone under load. Simplified design this round; universal input conversion deferred to Semester 2.</p></div>
-        <div class="card"><span class="num">3</span><h3>Mesh Network</h3><p>Two Meshtastic-compatible LoRa radios, flashed with Meshtastic firmware. Configured for multi-hop relay, tested for range, coordinated with Auburn's Meshtastic club for antenna and site advice.</p></div>
-        <div class="card"><span class="num">4</span><h3>Phone Connectivity &amp; Sensors</h3><p>Bluetooth bridge between phones and the mesh node using the official Meshtastic app. Environmental telemetry (barometer + temperature) wirelessly broadcast over the mesh. Real-world range validation in Auburn/Opelika.</p></div>
+        <div class="card"><span class="num">1</span><h3>Enclosure &amp; Mechanical</h3><p>3D-modeled and 3D-printed rugged enclosure (PLA) based on the AltaVox Beacon reference design. One-person portable, with a gasket-sealed hinged lid, toggle latches, a carry handle, strap anchors for the solar panel, and a single I/O panel for the antenna, switch, USB-C, and solar input.</p></div>
+        <div class="card"><span class="num">2</span><h3>Power System</h3><p>20 W solar panel, Renogy 10 A PWM charge controller, and a 12.8 V 20 Ah LiFePO4 main battery, plus a 3.7 V LiPo backup that keeps the radio alive. A USB-C PD module charges phones and a 5 V regulator feeds the electronics. Universal input conversion and fail-safes are deferred to Semester 2.</p></div>
+        <div class="card"><span class="num">3</span><h3>Mesh Network</h3><p>RAK4631 WisBlock radio (nRF52840 + SX1262, 915 MHz) on a RAK19007 base, running stock Meshtastic firmware set up by script. Tested against a second Meshtastic node for multi-hop relay, with antenna and site advice from Auburn's Meshtastic club.</p></div>
+        <div class="card"><span class="num">4</span><h3>Phone Connectivity &amp; Sensors</h3><p>An ESP32 bridge hosts the &ldquo;MeshBeacon-Setup&rdquo; Wi-Fi hotspot and a message page, so any phone or laptop browser can read and send mesh messages with no app. RAK1901 temperature/humidity and RAK1902 pressure readings go out over the mesh as telemetry. Real-world range validation in Auburn/Opelika.</p></div>
       </div>
+
+      <h2 class="reveal" style="margin-top:64px">System block diagram</h2>
+      <p class="lede reveal" style="--d:60ms">How power and data move through the Week 10 design. Orange lines carry power, solid dark lines carry data, and dashed blue lines are radio links.</p>
+      <div class="wbs-shell bd-shell reveal" style="--d:120ms">
+        <svg viewBox="0 0 1040 650" role="img" aria-labelledby="bd-title bd-desc">
+          <title id="bd-title">Mesh Beacon system block diagram</title>
+          <desc id="bd-desc">Power subsystem: a 20 W solar panel feeds a Renogy 10 A PWM charge controller. The controller's battery port runs through an INA219 current shunt and a 10 A fuse to a 12.8 V, 20 Ah LiFePO4 battery. Its load port runs through a power switch to a USB-C PD module for phone and tablet charging and to a Pololu 5 V regulator, whose 5 V rail powers the ESP32 and the radio. Communication subsystem: the ESP32 bridge hosts a 2.4 GHz Wi-Fi access point for phones and laptops, reads the INA219 over I2C, and talks to the RAK19007 and RAK4631 radio over UART at 38400 baud in TEXTMSG mode. RAK1901 and RAK1902 sensors connect to the radio over I2C, a 3.7 V 2500 mAh LiPo on port P2 backs up the radio, and the radio links to other Meshtastic nodes at 915 MHz through an SMA antenna on a mast.</desc>
+          <defs>
+            <marker id="bd-mp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="bd-hp"/></marker>
+            <marker id="bd-md" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="bd-hd"/></marker>
+            <marker id="bd-mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="bd-hr"/></marker>
+          </defs>
+
+          <rect class="bd-panel pw" x="10" y="10" width="1020" height="300" rx="14"/>
+          <text class="bd-pl" x="1012" y="30" text-anchor="end">POWER SUBSYSTEM</text>
+          <rect class="bd-panel cm" x="10" y="330" width="1020" height="310" rx="14"/>
+          <text class="bd-pl cm" x="1012" y="350" text-anchor="end">COMMUNICATION SUBSYSTEM</text>
+
+          <!-- power links -->
+          <path class="bd-p" marker-end="url(#bd-mp)" d="M140 98 V138"/>
+          <text class="bd-l" x="150" y="123">solar DC in</text>
+          <path class="bd-p" marker-end="url(#bd-mp)" d="M240 169 H308"/>
+          <text class="bd-l" x="274" y="161" text-anchor="middle">LOAD</text>
+          <path class="bd-p" marker-end="url(#bd-mp)" d="M480 169 H558"/>
+          <path class="bd-p" marker-end="url(#bd-mp)" d="M520 169 V69 H558"/>
+          <path class="bd-p" marker-end="url(#bd-mp)" d="M770 169 H828"/>
+          <path class="bd-p" marker-start="url(#bd-mp)" marker-end="url(#bd-mp)" d="M140 200 V259 H308"/>
+          <text class="bd-l" x="150" y="234">BAT</text>
+          <path class="bd-p" marker-start="url(#bd-mp)" marker-end="url(#bd-mp)" d="M482 259 H558"/>
+          <path class="bd-p" marker-start="url(#bd-mp)" marker-end="url(#bd-mp)" d="M672 259 H728"/>
+          <path class="bd-p" marker-end="url(#bd-mp)" d="M770 69 H1018 V320 H110 V378"/>
+          <path class="bd-p" marker-end="url(#bd-mp)" d="M535 320 V378"/>
+          <text class="bd-l" x="1008" y="302" text-anchor="end">5 V rail</text>
+
+          <!-- data + radio links -->
+          <path class="bd-d" marker-end="url(#bd-md)" d="M395 290 V355 H220 V378"/>
+          <text class="bd-l" x="300" y="349" text-anchor="middle">I²C</text>
+          <path class="bd-d" marker-start="url(#bd-md)" marker-end="url(#bd-md)" d="M292 411 H398"/>
+          <text class="bd-l" x="345" y="402" text-anchor="middle">UART 38400</text>
+          <text class="bd-l" x="345" y="429" text-anchor="middle">TEXTMSG</text>
+          <path class="bd-d" marker-end="url(#bd-md)" d="M462 500 V444"/>
+          <path class="bd-d" marker-end="url(#bd-md)" d="M607 500 V444"/>
+          <text class="bd-l" x="535" y="476" text-anchor="middle">I²C</text>
+          <path class="bd-p" marker-start="url(#bd-mp)" marker-end="url(#bd-mp)" d="M672 404 H778"/>
+          <path class="bd-r" marker-start="url(#bd-mr)" marker-end="url(#bd-mr)" d="M165 444 V538"/>
+          <text class="bd-l" x="175" y="495">2.4 GHz Wi-Fi</text>
+          <path class="bd-r" marker-start="url(#bd-mr)" marker-end="url(#bd-mr)" d="M672 428 H725 V569 H778"/>
+          <text class="bd-l" x="735" y="488">915 MHz LoRa</text>
+          <text class="bd-l" x="735" y="503">SMA antenna on mast</text>
+
+          <!-- power boxes -->
+          <rect class="bd-box" x="40" y="40" width="200" height="58" rx="9"/>
+          <text class="bd-t" x="140" y="64" text-anchor="middle">Solar panel</text>
+          <text class="bd-s" x="140" y="84" text-anchor="middle">20 W · Vmp 17.5 V</text>
+          <rect class="bd-box" x="560" y="40" width="210" height="58" rx="9"/>
+          <text class="bd-t" x="665" y="64" text-anchor="middle">5 V regulator</text>
+          <text class="bd-s" x="665" y="84" text-anchor="middle">Pololu D24V10F5 · 1 A</text>
+          <rect class="bd-box" x="40" y="140" width="200" height="58" rx="9"/>
+          <text class="bd-t" x="140" y="164" text-anchor="middle">Charge controller</text>
+          <text class="bd-s" x="140" y="184" text-anchor="middle">Renogy 10 A PWM</text>
+          <rect class="bd-box" x="310" y="140" width="170" height="58" rx="9"/>
+          <text class="bd-t" x="395" y="164" text-anchor="middle">Power switch</text>
+          <text class="bd-s" x="395" y="184" text-anchor="middle">5 A DC</text>
+          <rect class="bd-box" x="560" y="140" width="210" height="58" rx="9"/>
+          <text class="bd-t" x="665" y="164" text-anchor="middle">USB-C PD module</text>
+          <text class="bd-s" x="665" y="184" text-anchor="middle">12 V in · PD out</text>
+          <rect class="bd-box" x="830" y="140" width="170" height="58" rx="9"/>
+          <text class="bd-t" x="915" y="164" text-anchor="middle">USB-C port</text>
+          <text class="bd-s" x="915" y="184" text-anchor="middle">phone / tablet charging</text>
+          <rect class="bd-box" x="310" y="230" width="170" height="58" rx="9"/>
+          <text class="bd-t" x="395" y="254" text-anchor="middle">INA219 shunt</text>
+          <text class="bd-s" x="395" y="274" text-anchor="middle">0.1 Ω · ±3.2 A</text>
+          <rect class="bd-box" x="560" y="230" width="110" height="58" rx="9"/>
+          <text class="bd-t" x="615" y="264" text-anchor="middle">10 A fuse</text>
+          <rect class="bd-box" x="730" y="230" width="200" height="58" rx="9"/>
+          <text class="bd-t" x="830" y="254" text-anchor="middle">LiFePO4 battery</text>
+          <text class="bd-s" x="830" y="274" text-anchor="middle">12.8 V · 20 Ah</text>
+
+          <!-- communication boxes -->
+          <rect class="bd-box" x="40" y="380" width="250" height="62" rx="9"/>
+          <text class="bd-t" x="165" y="405" text-anchor="middle">ESP32 bridge</text>
+          <text class="bd-s" x="165" y="425" text-anchor="middle">Wi-Fi hotspot · message page</text>
+          <rect class="bd-box" x="400" y="380" width="270" height="62" rx="9"/>
+          <text class="bd-t" x="535" y="405" text-anchor="middle">RAK19007 + RAK4631</text>
+          <text class="bd-s" x="535" y="425" text-anchor="middle">nRF52840 + SX1262 · stock Meshtastic</text>
+          <rect class="bd-box" x="780" y="380" width="220" height="62" rx="9"/>
+          <text class="bd-t" x="890" y="405" text-anchor="middle">3.7 V LiPo backup</text>
+          <text class="bd-s" x="890" y="425" text-anchor="middle">2500 mAh on port P2</text>
+          <rect class="bd-box" x="400" y="500" width="125" height="58" rx="9"/>
+          <text class="bd-t" x="462.5" y="524" text-anchor="middle">RAK1901</text>
+          <text class="bd-s" x="462.5" y="544" text-anchor="middle">temp / humidity</text>
+          <rect class="bd-box" x="545" y="500" width="125" height="58" rx="9"/>
+          <text class="bd-t" x="607.5" y="524" text-anchor="middle">RAK1902</text>
+          <text class="bd-s" x="607.5" y="544" text-anchor="middle">pressure</text>
+          <rect class="bd-box" x="40" y="540" width="250" height="58" rx="9"/>
+          <text class="bd-t" x="165" y="564" text-anchor="middle">Phones &amp; laptops</text>
+          <text class="bd-s" x="165" y="584" text-anchor="middle">browser only, no app</text>
+          <rect class="bd-box" x="780" y="540" width="220" height="58" rx="9"/>
+          <text class="bd-t" x="890" y="564" text-anchor="middle">Meshtastic mesh</text>
+          <text class="bd-s" x="890" y="584" text-anchor="middle">other field nodes + public node</text>
+
+          <!-- legend -->
+          <path class="bd-p" marker-end="url(#bd-mp)" d="M40 619 H70"/>
+          <text class="bd-l" x="80" y="623">Power</text>
+          <path class="bd-d" marker-end="url(#bd-md)" d="M140 619 H170"/>
+          <text class="bd-l" x="180" y="623">Data</text>
+          <path class="bd-r" marker-end="url(#bd-mr)" d="M230 619 H260"/>
+          <text class="bd-l" x="270" y="623">Radio link</text>
+        </svg>
+      </div>
+
+      <h2 class="reveal" style="margin-top:64px">Enclosure layout</h2>
+      <p class="lede reveal" style="--d:60ms">The Week 10 renders show how everything packs into one hinged, gasket-sealed box that one person can carry.</p>
+      <div class="grid g3 reveal" style="--d:120ms">
+        <div class="card"><span class="tag">Shell</span><h3>Sealed &amp; carryable</h3>
+          <ul class="ticks">
+            <li>Stainless hinge on the back edge and two stainless toggle latches that clamp the lid onto the gasket</li>
+            <li>3 mm silicone compression gasket in a 4.5 × 2.4 mm groove (20% squeeze)</li>
+            <li>Spring-loaded stainless carry handle on an internal backing plate</li>
+            <li>Four strap-anchor slots for carrying the solar panel</li>
+          </ul>
+        </div>
+        <div class="card"><span class="tag">Inside</span><h3>Two bays, one divider</h3>
+          <ul class="ticks">
+            <li>12.8 V 20 Ah LiFePO4 main battery (2.4 kg) and a 3.7 V 2500 mAh LiPo backup for the radio</li>
+            <li>RAK19007 base and RAK4631 radio with the RAK1901/1902 sensors</li>
+            <li>ESP32 Wi-Fi bridge and INA219 battery monitor</li>
+            <li>Renogy Wanderer 10 A PWM charge controller, 12 V to USB-C PD module, and 5 V regulator</li>
+            <li>Divider with a 26 × 14 mm wire pass-through</li>
+          </ul>
+        </div>
+        <div class="card"><span class="tag">I/O panel</span><h3>Everything on one face</h3>
+          <ul class="ticks">
+            <li>915 MHz SMA antenna connector</li>
+            <li>Power switch</li>
+            <li>USB-C charging output</li>
+            <li>Solar DC input</li>
+          </ul>
+        </div>
+      </div>
+
+      <h2 class="reveal" style="margin-top:64px">Predicted LoRa range</h2>
+      <p class="lede reveal" style="--d:60ms">From the team's link-budget model for the Meshtastic LongFast preset at a 142.5 dB design path loss. Antenna height matters most: moving from backpack height to a 6 m (20 ft) mast takes beacon-to-beacon range from about 2.3 to 12.5 miles.</p>
+      <div class="grid g4 reveal" style="--d:120ms">
+        <div class="card stat"><span class="tag">Backpack height</span><span class="big">2.3<small>mi</small></span><p>Beacon to beacon, both antennas at backpack height</p></div>
+        <div class="card stat"><span class="tag">Backpack height</span><span class="big">2.8<small>mi</small></span><p>Beacon to a handheld node held at 1.5 m</p></div>
+        <div class="card stat"><span class="tag">6 m mast</span><span class="big">12.5<small>mi</small></span><p>Beacon to beacon, both antennas on 6 m masts</p></div>
+        <div class="card stat"><span class="tag">6 m mast</span><span class="big">6.8<small>mi</small></span><p>Mast-mounted beacon to a handheld node at 1.5 m</p></div>
+      </div>
+      <p class="body-copy reveal">These are predictions. The range and multi-hop tests (WBS 2.4) and the field deployment test (WBS 7.4) will check them in Auburn and Opelika.</p>
     </div>
   </div>
 </section>
@@ -534,11 +723,11 @@ footer a:hover{color:var(--accent); transform:translateX(3px)}
     <div>
       <h2 class="reveal">What we have to overcome</h2>
       <div class="grid g3 reveal" style="--d:80ms">
-        <div class="card"><span class="num">01</span><h3>LoRa range validation</h3><p>Achieving 2–5 mile hops requires correct antenna selection, frequency tuning, and real-world field testing. Auburn terrain and interference are unknowns.</p></div>
+        <div class="card"><span class="num">01</span><h3>LoRa range validation</h3><p>The range model predicts about 2.3–2.8 miles at backpack height but up to 12.5 miles beacon-to-beacon on a 6 m mast, so antenna height, placement, and impedance matching decide whether we hit 2–5 mile hops. Auburn terrain and interference are still unknowns until field tests.</p></div>
         <div class="card"><span class="num">02</span><h3>Power budget</h3><p>Balancing solar input, battery capacity, node power draw, and phone charging load. Overcast days and night operation require careful energy management.</p></div>
         <div class="card"><span class="num">03</span><h3>Integration timing</h3><p>Four subsystems must converge on a timeline where no single bottleneck stalls the full assembly. Long-lead components (solar panel, radios) must be ordered early.</p></div>
         <div class="card"><span class="num">04</span><h3>Enclosure durability</h3><p>PLA printed parts are light but fragile at thin sections. Initial prototype acceptance of warping/brittleness; material upgrade (PETG / carbon-fiber) deferred to Semester 2.</p></div>
-        <div class="card"><span class="num">05</span><h3>Bluetooth reliability</h3><p>Meshtastic's Bluetooth stack is mature but connection drops under load or distance are possible. Fallback to manual pairing and re-sync strategies required.</p></div>
+        <div class="card"><span class="num">05</span><h3>Radio-to-ESP32 serial link</h3><p>The GPS module and the ESP32 share the radio's one serial line, so the GPS comes off before the ESP32 connects. The radio sends once the line is quiet for 250 ms, so the ESP32 sends without line endings and spaces messages one second apart. The ESP32-U also needs its own 2.4 GHz antenna.</p></div>
         <div class="card"><span class="num">06</span><h3>SME coordination</h3><p>Auburn's Meshtastic club and local node operators must be reached early for antenna and configuration advice. Delayed engagement could slip field-test dates.</p></div>
       </div>
     </div>
@@ -557,8 +746,8 @@ footer a:hover{color:var(--accent); transform:translateX(3px)}
       <div class="grid g3 reveal" style="--d:80ms">
         <div class="card"><span class="tag">Hardware</span><h3>Radio + solar</h3><p>Two Meshtastic-compatible LoRa radios (~$100 ea), solar panel (~$80), lithium battery pack (~$120), charge controller (~$40), enclosure materials (PLA filament, ~$30).</p></div>
         <div class="card"><span class="tag">Software / tools</span><h3>Meshtastic firmware</h3><p>Official Meshtastic Android/iOS app (free), firmware binaries (free), Meshtastic Python CLI for config (free). No licenses required.</p></div>
-        <div class="card"><span class="tag">Facilities</span><h3>3D printer &amp; test lab</h3><p>Auburn ECE 3D printer for enclosure. Lab access for soldering, electronics breadboarding, and initial bench testing of radios.</p></div>
-        <div class="card"><span class="tag">Budget</span><h3>~$400–500</h3><p>Component cost estimate. Covers radios, solar, battery, charge controller, filament, connectors, and contingency. No contingency allocated for next-semester's conversion system.</p></div>
+        <div class="card"><span class="tag">Facilities</span><h3>3D printer &amp; test lab</h3><p>Auburn ECE 3D printer for enclosure. Lab access for soldering, electronics breadboarding, and initial bench testing of radios. Prototype assembly moved into the Embedded Lab in Week 8; Sean's lab in Wilmore was also considered as a workspace.</p></div>
+        <div class="card"><span class="tag">Budget</span><h3>$400 team budget</h3><p>Includes the $200 ECE budget match. The first two orders came to $198.74 ($60.20 from RAKwireless and $138.54 from Amazon); as of Week 7, $198 of the matched budget remained for the next parts request.</p></div>
         <div class="card"><span class="tag">Data</span><h3>Solar irradiance &amp; range</h3><p>NASA POWER dataset for Auburn area (hourly solar irradiance); real-world LoRa range benchmarks from Meshtastic community docs and field measurements.</p></div>
         <div class="card"><span class="tag">Time</span><h3>Long-lead items</h3><p>LoRa radios and solar panels (1–2 week lead times). Order by late September to allow full semester for integration.</p></div>
       </div>
@@ -579,73 +768,81 @@ footer a:hover{color:var(--accent); transform:translateX(3px)}
   <div class="wrap split">
     <div class="rail reveal">
       <span class="mono kicker">Work Breakdown</span>
-      <p class="note">One-level WBS. Each subsystem owner leads their branch; Morgan coordinates integration.</p>
+      <p class="note">One-level WBS from the Week 10 schedule. Each subsystem owner leads their branch; Morgan coordinates integration and test.</p>
     </div>
     <div>
       <h2 class="reveal">Work breakdown structure</h2>
-      <p class="lede reveal" style="--d:60ms">Six major task groups. Tasks 1–5 are parallel subsystems; Task 6 is the integration checkpoint.</p>
+      <p class="lede reveal" style="--d:60ms">Seven task groups. Project management runs all year, groups 2.0–6.0 are the subsystems built in parallel, and 7.0 brings them together for integration and testing.</p>
 
       <div class="wbs-shell reveal" style="--d:120ms">
-        <svg viewBox="0 0 1040 330" role="img" aria-label="One-level work breakdown structure diagram">
+        <svg viewBox="0 0 1040 330" role="img" aria-label="One-level work breakdown structure: Mesh Beacon splits into 1.0 Project Management, 2.0 Mesh Radio Node, 3.0 User Access Bridge, 4.0 Power System, 5.0 Environmental Sensing, 6.0 Mechanical Enclosure, and 7.0 Integration and Test.">
           <path class="wbs-link draw" style="--len:80"  d="M520 88 V150"/>
-          <path class="wbs-link draw" style="--len:900" d="M85 150 H945"/>
-          <path class="wbs-link draw" style="--len:70"  d="M85 150  V212"/>
-          <path class="wbs-link draw" style="--len:70"  d="M257 150 V212"/>
-          <path class="wbs-link draw" style="--len:70"  d="M429 150 V212"/>
-          <path class="wbs-link draw" style="--len:70"  d="M601 150 V212"/>
-          <path class="wbs-link draw" style="--len:70"  d="M773 150 V212"/>
-          <path class="wbs-link draw" style="--len:70"  d="M945 150 V212"/>
+          <path class="wbs-link draw" style="--len:880" d="M88 150 H952"/>
+          <path class="wbs-link draw" style="--len:70"  d="M88 150 V212"/>
+          <path class="wbs-link draw" style="--len:70"  d="M232 150 V212"/>
+          <path class="wbs-link draw" style="--len:70"  d="M376 150 V212"/>
+          <path class="wbs-link draw" style="--len:70"  d="M520 150 V212"/>
+          <path class="wbs-link draw" style="--len:70"  d="M664 150 V212"/>
+          <path class="wbs-link draw" style="--len:70"  d="M808 150 V212"/>
+          <path class="wbs-link draw" style="--len:70"  d="M952 150 V212"/>
 
           <rect class="wbs-box wbs-root" x="370" y="20" width="300" height="68" rx="10"/>
           <text class="wbs-n wbs-root-n" x="520" y="46" text-anchor="middle">0.0</text>
           <text class="wbs-t wbs-root-t" x="520" y="70" text-anchor="middle">Mesh Beacon</text>
 
           <g>
-            <rect class="wbs-box" x="10" y="212" width="150" height="92" rx="10"/>
-            <text class="wbs-n" x="85" y="240" text-anchor="middle">1.0</text>
-            <text class="wbs-t" x="85" y="264" text-anchor="middle">Enclosure</text>
-            <text class="wbs-t" x="85" y="282" text-anchor="middle">&amp; Mech</text>
+            <rect class="wbs-box" x="23" y="212" width="130" height="92" rx="10"/>
+            <text class="wbs-n" x="88" y="240" text-anchor="middle">1.0</text>
+            <text class="wbs-t" x="88" y="264" text-anchor="middle">Project</text>
+            <text class="wbs-t" x="88" y="282" text-anchor="middle">Management</text>
           </g>
           <g>
-            <rect class="wbs-box" x="182" y="212" width="150" height="92" rx="10"/>
-            <text class="wbs-n" x="257" y="240" text-anchor="middle">2.0</text>
-            <text class="wbs-t" x="257" y="264" text-anchor="middle">Power</text>
-            <text class="wbs-t" x="257" y="282" text-anchor="middle">System</text>
+            <rect class="wbs-box" x="167" y="212" width="130" height="92" rx="10"/>
+            <text class="wbs-n" x="232" y="240" text-anchor="middle">2.0</text>
+            <text class="wbs-t" x="232" y="264" text-anchor="middle">Mesh Radio</text>
+            <text class="wbs-t" x="232" y="282" text-anchor="middle">Node</text>
           </g>
           <g>
-            <rect class="wbs-box" x="354" y="212" width="150" height="92" rx="10"/>
-            <text class="wbs-n" x="429" y="240" text-anchor="middle">3.0</text>
-            <text class="wbs-t" x="429" y="264" text-anchor="middle">Mesh</text>
-            <text class="wbs-t" x="429" y="282" text-anchor="middle">Network</text>
+            <rect class="wbs-box" x="311" y="212" width="130" height="92" rx="10"/>
+            <text class="wbs-n" x="376" y="240" text-anchor="middle">3.0</text>
+            <text class="wbs-t" x="376" y="264" text-anchor="middle">User Access</text>
+            <text class="wbs-t" x="376" y="282" text-anchor="middle">Bridge</text>
           </g>
           <g>
-            <rect class="wbs-box" x="526" y="212" width="150" height="92" rx="10"/>
-            <text class="wbs-n" x="601" y="240" text-anchor="middle">4.0</text>
-            <text class="wbs-t" x="601" y="264" text-anchor="middle">Phone &amp;</text>
-            <text class="wbs-t" x="601" y="282" text-anchor="middle">Connectivity</text>
+            <rect class="wbs-box" x="455" y="212" width="130" height="92" rx="10"/>
+            <text class="wbs-n" x="520" y="240" text-anchor="middle">4.0</text>
+            <text class="wbs-t" x="520" y="264" text-anchor="middle">Power</text>
+            <text class="wbs-t" x="520" y="282" text-anchor="middle">System</text>
           </g>
           <g>
-            <rect class="wbs-box" x="698" y="212" width="150" height="92" rx="10"/>
-            <text class="wbs-n" x="773" y="240" text-anchor="middle">5.0</text>
-            <text class="wbs-t" x="773" y="264" text-anchor="middle">Sensors &amp;</text>
-            <text class="wbs-t" x="773" y="282" text-anchor="middle">Telemetry</text>
+            <rect class="wbs-box" x="599" y="212" width="130" height="92" rx="10"/>
+            <text class="wbs-n" x="664" y="240" text-anchor="middle">5.0</text>
+            <text class="wbs-t" x="664" y="264" text-anchor="middle">Environmental</text>
+            <text class="wbs-t" x="664" y="282" text-anchor="middle">Sensing</text>
           </g>
           <g>
-            <rect class="wbs-box" x="870" y="212" width="150" height="92" rx="10"/>
-            <text class="wbs-n" x="945" y="240" text-anchor="middle">6.0</text>
-            <text class="wbs-t" x="945" y="264" text-anchor="middle">Integration</text>
-            <text class="wbs-t" x="945" y="282" text-anchor="middle">&amp; Demo</text>
+            <rect class="wbs-box" x="743" y="212" width="130" height="92" rx="10"/>
+            <text class="wbs-n" x="808" y="240" text-anchor="middle">6.0</text>
+            <text class="wbs-t" x="808" y="264" text-anchor="middle">Mechanical</text>
+            <text class="wbs-t" x="808" y="282" text-anchor="middle">Enclosure</text>
+          </g>
+          <g>
+            <rect class="wbs-box" x="887" y="212" width="130" height="92" rx="10"/>
+            <text class="wbs-n" x="952" y="240" text-anchor="middle">7.0</text>
+            <text class="wbs-t" x="952" y="264" text-anchor="middle">Integration</text>
+            <text class="wbs-t" x="952" y="282" text-anchor="middle">&amp; Test</text>
           </g>
         </svg>
       </div>
 
       <h2 class="reveal" style="margin-top:64px">Milestones</h2>
       <ul class="tl reveal" style="--d:60ms">
-        <li><span class="when">Sep 2026</span><h3>Capstone Design Proposal (CDP)</h3><p>Team formed, problem defined, SMEs engaged, component orders placed.</p></li>
-        <li><span class="when">Oct 2026</span><h3>Preliminary design review</h3><p>Concept selection locked, subsystem architectures presented, initial designs reviewed.</p></li>
-        <li><span class="when">Nov 2026</span><h3>Critical design review</h3><p>Detailed designs, bill of materials, test plan, and subsystem milestones locked.</p></li>
-        <li><span class="when">Dec 2026</span><h3>Subsystem milestones</h3><p>Each workstream reaches a "component ready" state: enclosure printed and fitted, power system bench-tested, radios configured, phone app paired.</p></li>
-        <li><span class="when">Jan 2027</span><h3>First integration &amp; demo</h3><p>All four subsystems assembled into one unit; end-to-end test of solar charging, mesh routing, phone pairing, and sensor telemetry.</p></li>
+        <li><span class="when">Sep 2026</span><h3>Capstone Design Proposal (CDP)</h3><p>Team formed, problem defined, SMEs engaged, component orders placed. Submitted September 8.</p></li>
+        <li><span class="when">Oct – Nov 2026</span><h3>Parts in hand, assembly and software underway</h3><p>Both first-build orders arrived, assembly started in the Embedded Lab, and the radio setup scripts and ESP32 program were written (Weeks 6–10).</p></li>
+        <li><span class="when">Nov – Dec 2026</span><h3>Interim Design Report &amp; Capstone 1 design review</h3><p>IDR in Weeks 10–14 (Nov 2 – Dec 4), followed by the Capstone 1 design review in Weeks 14–15 (Nov 30 – Dec 11).</p></li>
+        <li><span class="when">Jan – Feb 2027</span><h3>Bench integration &amp; acceptance tests</h3><p>Wiring harness built to the netlist, bench bring-up, then acceptance tests A–E (Weeks 19–25), alongside range and multi-hop testing.</p></li>
+        <li><span class="when">Feb – Mar 2027</span><h3>Field deployment test &amp; Phase 2</h3><p>Field deployment test in Weeks 26–30, while Phase 2 adds GPS, input conversion and fail-safes, a motion alert and solar model, and a PETG housing with an IP test.</p></li>
+        <li><span class="when">Apr 2027</span><h3>Final prototype demonstration</h3><p>Final report, demo, and expo in Weeks 32–35, ending with the final prototype demonstration in late April.</p></li>
       </ul>
     </div>
   </div>
@@ -654,18 +851,19 @@ footer a:hover{color:var(--accent); transform:translateX(3px)}
 <!-- SCHEDULE (GANTT) -->
 <style>
 #schedule{
-  --g1:#2a78d6; --g2:#eb6834; --g3:#1baf7a; --g4:#eda100; --g5:#e87ba4; --g6:#008300;
+  --g1:#257de0; --g2:#f47230; --g3:#00b894; --g4:#f2a600; --g5:#ee7fac; --g6:#008a17; --g7:#6a4ce2;
   --gl:318px; --rowh:38px;
 }
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]) #schedule{ --g1:#3987e5; --g2:#d95926; --g3:#199e70; --g4:#c98500; --g5:#d55181; --g6:#008300; }
+  :root:not([data-theme="light"]) #schedule{ --g1:#338ced; --g2:#e76624; --g3:#00a888; --g4:#d28e05; --g5:#e24d8b; --g6:#0aac23; --g7:#9887ef; }
 }
-:root[data-theme="dark"] #schedule{ --g1:#3987e5; --g2:#d95926; --g3:#199e70; --g4:#c98500; --g5:#d55181; --g6:#008300; }
+:root[data-theme="dark"] #schedule{ --g1:#338ced; --g2:#e76624; --g3:#00a888; --g4:#d28e05; --g5:#e24d8b; --g6:#0aac23; --g7:#9887ef; }
 
 #schedule .g-bar{display:flex; flex-wrap:wrap; align-items:center; gap:14px 26px; margin-top:34px}
 #schedule .g-legend{display:flex; flex-wrap:wrap; gap:8px 20px; margin:0; padding:0; list-style:none; flex:1 1 520px}
 #schedule .g-legend li{display:inline-flex; align-items:center; gap:8px; font-family:var(--f-display); font-weight:600; font-size:.8rem; color:var(--body)}
 #schedule .g-sw{width:11px; height:11px; border-radius:3px; flex-shrink:0; background:var(--c)}
+#schedule .g-sw.off{background:color-mix(in srgb, var(--ink) 14%, transparent)}
 #schedule .g-dia{width:11px; height:11px; transform:rotate(45deg); background:var(--ink); border-radius:1px; flex-shrink:0}
 #schedule .g-dia.hollow{background:transparent; box-shadow:inset 0 0 0 2px var(--ink)}
 #schedule .g-seg{display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; background:var(--surface)}
@@ -675,7 +873,7 @@ footer a:hover{color:var(--accent); transform:translateX(3px)}
 
 #schedule .g-panel{margin-top:18px; background:var(--surface); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); overflow:hidden}
 #schedule .g-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch}
-#schedule .g-body{position:relative; display:grid; grid-template-columns:var(--gl) minmax(700px,1fr); min-width:1018px}
+#schedule .g-body{position:relative; display:grid; grid-template-columns:var(--gl) minmax(780px,1fr); min-width:1098px}
 #schedule .g-row{display:contents}
 #schedule .g-lab, #schedule .g-trk{border-bottom:1px solid var(--line-soft); height:var(--rowh)}
 #schedule .g-lab{position:sticky; left:0; z-index:3; background:var(--surface); display:flex; align-items:center; padding:0 14px 0 18px; min-width:0}
@@ -687,11 +885,13 @@ footer a:hover{color:var(--accent); transform:translateX(3px)}
 #schedule .g-row.grp .g-lab b{font-family:var(--f-display); font-weight:700; font-size:.84rem; color:var(--ink); white-space:nowrap}
 #schedule .g-row.grp .g-lab em{font-style:normal; font-family:var(--f-mono); font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 #schedule .g-row.task .g-lab{padding-left:38px}
+#schedule .g-row.msr .g-lab, #schedule .g-row.msr .g-trk{height:62px}
 #schedule .g-row.head .g-lab, #schedule .g-row.head .g-trk{height:40px; background:var(--surface)}
 #schedule .g-row.head .g-lab span{font-family:var(--f-mono); font-size:.64rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:500}
 #schedule .g-month{position:absolute; top:0; bottom:0; display:flex; align-items:center; padding-left:8px; font-family:var(--f-mono); font-size:.64rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted)}
 #schedule .g-overlay{position:absolute; top:0; bottom:0; left:var(--gl); right:0; pointer-events:none; z-index:1}
 #schedule .g-grid{position:absolute; top:0; bottom:0; width:1px; background:var(--line)}
+#schedule .g-off{position:absolute; top:40px; bottom:0; background:color-mix(in srgb, var(--ink) 5%, transparent)}
 #schedule .g-today{position:absolute; top:0; bottom:0; width:2px; background:var(--ink); margin-left:-1px; z-index:2}
 #schedule .g-today i{position:absolute; top:9px; left:50%; transform:translateX(-50%); font-style:normal; font-family:var(--f-mono); font-size:.58rem; letter-spacing:.12em; text-transform:uppercase; background:var(--ink); color:var(--bg); padding:2px 7px; border-radius:4px; white-space:nowrap}
 
@@ -702,15 +902,16 @@ footer a:hover{color:var(--accent); transform:translateX(3px)}
 #schedule .g-ms{position:absolute; top:50%; z-index:2; width:0; height:0}
 #schedule .g-ms .d{position:absolute; left:-7px; top:-7px; width:14px; height:14px; transform:rotate(45deg); background:var(--ink); border-radius:2px; box-shadow:0 0 0 2px var(--surface)}
 #schedule .g-ms.up .d{background:var(--surface); box-shadow:0 0 0 2px var(--surface), inset 0 0 0 2px var(--ink)}
-#schedule .g-ms .t{position:absolute; top:-9px; left:15px; font-family:var(--f-display); font-weight:600; font-size:.78rem; color:var(--ink); white-space:nowrap; line-height:18px}
-#schedule .g-ms.l .t{left:auto; right:15px}
+#schedule .g-ms .t{position:absolute; left:0; transform:translateX(-50%); font-family:var(--f-display); font-weight:600; font-size:.78rem; color:var(--ink); white-space:nowrap; line-height:18px}
+#schedule .g-ms.a .t{top:-31px}
+#schedule .g-ms.b .t{top:12px}
 #schedule .g-hit.ms-hit{width:28px; margin-left:-14px}
 
 #schedule .g-note{margin-top:14px; font-size:.84rem; color:var(--muted); max-width:78ch}
 #schedule .g-table-wrap{display:none; overflow-x:auto}
 #schedule.tbl .g-scroll{display:none}
 #schedule.tbl .g-table-wrap{display:block}
-#schedule table{width:100%; border-collapse:collapse; font-size:.9rem; min-width:720px}
+#schedule table{width:100%; border-collapse:collapse; font-size:.9rem; min-width:760px}
 #schedule caption{text-align:left; padding:16px 18px; font-family:var(--f-mono); font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted)}
 #schedule th{text-align:left; font-family:var(--f-mono); font-weight:500; font-size:.64rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); padding:10px 14px; border-bottom:1px solid var(--line); white-space:nowrap}
 #schedule td{padding:11px 14px; border-bottom:1px solid var(--line-soft); color:var(--body); vertical-align:middle}
@@ -720,7 +921,7 @@ footer a:hover{color:var(--accent); transform:translateX(3px)}
 #schedule td .g-sw{display:inline-block; margin-right:8px; vertical-align:-1px}
 
 #g-tip{position:fixed; z-index:90; pointer-events:none; opacity:0; transform:translateY(4px); transition:opacity .15s var(--ease), transform .15s var(--ease);
-  background:var(--surface); color:var(--body); border:1px solid var(--line); border-radius:10px; padding:11px 14px; min-width:190px; max-width:290px;
+  background:var(--surface); color:var(--body); border:1px solid var(--line); border-radius:10px; padding:11px 14px; min-width:190px; max-width:300px;
   box-shadow:var(--shadow-lift); font-family:var(--f-display); font-size:.82rem; line-height:1.45}
 #g-tip.on{opacity:1; transform:none}
 #g-tip b{display:block; color:var(--ink); font-size:.9rem; font-weight:700; line-height:1.3; margin-bottom:6px}
@@ -735,17 +936,19 @@ footer a:hover{color:var(--accent); transform:translateX(3px)}
   <div class="wrap">
     <span class="mono kicker" style="color:var(--accent-ink)">Schedule</span>
     <h2 class="reveal" style="margin-top:10px">Project schedule</h2>
-    <p class="lede reveal" style="--d:60ms">Semester 1 timeline for the six work breakdown groups, from kickoff through the first integrated demo in January. Hover or focus any bar for dates and progress.</p>
+    <p class="lede reveal" style="--d:60ms">The team's two-semester plan from the Week 10 notebook entry: 35 weeks, from August 31, 2026 to the final demonstration in late April 2027, across the seven work breakdown groups. Hover or focus any bar for dates and progress.</p>
 
     <div class="g-bar reveal" style="--d:100ms">
       <ul class="g-legend" aria-label="Legend">
-        <li><span class="g-sw" style="--c:var(--g1)"></span>1.0 Enclosure &amp; Mech</li>
-        <li><span class="g-sw" style="--c:var(--g2)"></span>2.0 Power</li>
-        <li><span class="g-sw" style="--c:var(--g3)"></span>3.0 Mesh Network</li>
-        <li><span class="g-sw" style="--c:var(--g4)"></span>4.0 Phone &amp; Connectivity</li>
-        <li><span class="g-sw" style="--c:var(--g5)"></span>5.0 Sensors</li>
-        <li><span class="g-sw" style="--c:var(--g6)"></span>6.0 Integration</li>
+        <li><span class="g-sw" style="--c:var(--g1)"></span>1.0 Project Mgmt</li>
+        <li><span class="g-sw" style="--c:var(--g2)"></span>2.0 Mesh Radio</li>
+        <li><span class="g-sw" style="--c:var(--g3)"></span>3.0 User Access Bridge</li>
+        <li><span class="g-sw" style="--c:var(--g4)"></span>4.0 Power</li>
+        <li><span class="g-sw" style="--c:var(--g5)"></span>5.0 Sensing</li>
+        <li><span class="g-sw" style="--c:var(--g6)"></span>6.0 Enclosure</li>
+        <li><span class="g-sw" style="--c:var(--g7)"></span>7.0 Integration &amp; Test</li>
         <li><span class="g-dia hollow"></span>Milestone</li>
+        <li><span class="g-sw off"></span>Break week</li>
       </ul>
       <div class="g-seg" role="group" aria-label="View">
         <button type="button" id="g-btn-chart" aria-pressed="true">Chart</button>
@@ -754,54 +957,73 @@ footer a:hover{color:var(--accent); transform:translateX(3px)}
     </div>
 
     <div class="g-panel reveal" style="--d:140ms">
-      <div class="g-scroll"><div class="g-body" id="g-body" role="img" aria-label="Gantt chart of the Mesh Beacon schedule. A table view is available with the Table button."></div></div>
+      <div class="g-scroll"><div class="g-body" id="g-body" role="img" aria-label="Gantt chart of the Mesh Beacon two-semester schedule. A table view is available with the Table button."></div></div>
       <div class="g-table-wrap"><table id="g-table"></table></div>
     </div>
-    <p class="g-note">Solid fill shows work completed; the lighter remainder is still to do. Dates after September are planning estimates built from the milestone schedule, and progress reflects the Week 5 report (September 30).</p>
+    <p class="g-note">Solid fill shows work completed; the lighter remainder is still to do. Weeks and milestones M1–M8 follow the team's Week 10 schedule, and progress reflects the Week 10 report (November 13). Tasks with more than one bar pause over the winter break and pick back up in the spring.</p>
   </div>
 </section>
 <div id="g-tip" role="tooltip"></div>
 
 <script>
 (function(){
-  var DAY = 86400000;
+  var DAY = 86400000, WEEK = 7 * DAY;
   function D(s){ var p = s.split('-'); return Date.UTC(+p[0], +p[1]-1, +p[2]); }
-  var START = D('2026-08-24'), END = D('2027-02-01'), SPAN = END - START;
+  var START = D('2026-08-31'), END = D('2027-05-01'), SPAN = END - START;
+  function wk(n){ return START + (n - 1) * WEEK; }   // Monday of schedule week n (week 1 = Aug 31, 2026)
   var GROUPS = [
-    {id:'1', name:'Enclosure & Mech',     owner:'Sean Whitley'},
-    {id:'2', name:'Power System',         owner:'Jacob Volkers'},
-    {id:'3', name:'Mesh Network',         owner:'Sky Braley'},
-    {id:'4', name:'Phone & Connectivity', owner:'Mia Haefner'},
-    {id:'5', name:'Sensors & Telemetry',  owner:'Reagan Wright'},
-    {id:'6', name:'Integration & Demo',   owner:'Morgan Reilly'}
+    {id:'1', name:'Project Management',    owner:'Whole team'},
+    {id:'2', name:'Mesh Radio Node',       owner:'Sky Braley'},
+    {id:'3', name:'User Access Bridge',    owner:'Mia Haefner'},
+    {id:'4', name:'Power System',          owner:'Jacob Volkers'},
+    {id:'5', name:'Environmental Sensing', owner:'Reagan Wright'},
+    {id:'6', name:'Mechanical Enclosure',  owner:'Sean Whitley'},
+    {id:'7', name:'Integration & Test',    owner:'Morgan Reilly'}
   ];
-  // g = group index (1-6), p = percent complete (as of the Week 5 report)
+  // g = WBS group, w = list of [first week, last week, percent complete] blocks
   var TASKS = [
-    {g:1, n:'Sizing reference & CAD model',      s:'2026-09-09', e:'2026-10-16', p:70},
-    {g:1, n:'Antenna mount & extension design',             s:'2026-10-05', e:'2026-11-13', p:0},
-    {g:1, n:'Verify fit with real parts; print enclosure',  s:'2026-10-12', e:'2026-12-04', p:0},
-    {g:2, n:'Select power parts',                           s:'2026-09-16', e:'2026-10-16', p:50},
-    {g:2, n:'Order parts; bench-test charging',    s:'2026-10-12', e:'2026-12-04', p:0},
-    {g:2, n:'Verify USB-C phone charging under load',       s:'2026-11-16', e:'2026-12-11', p:0},
-    {g:3, n:'Order RAK4631 WisBlock starter kit',           s:'2026-09-23', e:'2026-09-30', p:100},
-    {g:3, n:'Configure mesh & Serial Module',               s:'2026-10-05', e:'2026-11-06', p:0},
-    {g:3, n:'Bench range test & multi-hop relay',           s:'2026-11-02', e:'2026-12-11', p:0},
-    {g:4, n:'Stand up ESP32 WiFi AP & web UI',              s:'2026-10-05', e:'2026-11-20', p:0},
-    {g:4, n:'Serial bridge & battery monitor',   s:'2026-11-09', e:'2026-12-04', p:0},
-    {g:4, n:'WiFi password & field-usability guide',        s:'2026-12-01', e:'2026-12-18', p:0},
-    {g:5, n:'Order RAK1901 / RAK1902 sensors',              s:'2026-09-23', e:'2026-09-30', p:100},
-    {g:5, n:'Environmental telemetry on mesh',   s:'2026-11-02', e:'2026-12-04', p:0},
-    {g:6, n:'Define demo “definition of done”',             s:'2026-11-02', e:'2026-11-20', p:0},
-    {g:6, n:'Assemble subsystems per wiring netlist',       s:'2026-12-07', e:'2027-01-08', p:0},
-    {g:6, n:'End-to-end demo & range test',  s:'2027-01-04', e:'2027-01-29', p:0}
+    {g:1, n:'Concept definition & team website',       w:[[1,4,100]]},
+    {g:1, n:'SME consultation (Meshtastic / LoRa)',    w:[[3,5,100],[19,21,0]]},
+    {g:1, n:'Interim Design Report (IDR)',             w:[[10,14,40]]},
+    {g:1, n:'Capstone 1 design review',                w:[[14,15,0]]},
+    {g:1, n:'Capstone 2 progress reports',             w:[[23,23,0],[27,27,0],[31,31,0]]},
+    {g:1, n:'Final report, demo & expo',               w:[[32,35,0]]},
+    {g:2, n:'Radio selection & procurement',           w:[[3,8,100]]},
+    {g:2, n:'Meshtastic flash & configuration',        w:[[9,11,75]]},
+    {g:2, n:'Antenna & coverage planning',             w:[[12,15,0],[19,21,0]]},
+    {g:2, n:'Range & multi-hop testing',               w:[[21,26,0]]},
+    {g:2, n:'Phase 2: GPS & protocol study',           w:[[27,32,0]]},
+    {g:3, n:'ESP32 web page & captive portal',         w:[[9,12,75]]},
+    {g:3, n:'UART link to radio (Tests A, D)',         w:[[12,15,0]]},
+    {g:3, n:'Battery status & low-battery alert',      w:[[14,15,0],[19,20,0]]},
+    {g:3, n:'Wi-Fi security, range test, user guide',  w:[[20,24,0]]},
+    {g:3, n:'Phase 2: interface refinement',           w:[[26,31,0]]},
+    {g:4, n:'Power budget & component sizing',         w:[[4,7,100],[11,12,50]]},
+    {g:4, n:'Order & bench-test power parts',          w:[[13,15,0],[19,20,0]]},
+    {g:4, n:'5 V rail & LiPo backup',                  w:[[19,21,0]]},
+    {g:4, n:'USB-C charging under load',               w:[[20,22,0]]},
+    {g:4, n:'Phase 2: input conversion, fail-safes',   w:[[26,32,0]]},
+    {g:5, n:'Sensor install & telemetry setup',        w:[[10,12,67]]},
+    {g:5, n:'Sensor validation',                       w:[[20,23,0]]},
+    {g:5, n:'Phase 2: motion alert, solar model',      w:[[27,32,0]]},
+    {g:6, n:'Parametric enclosure CAD (v1, v2)',       w:[[3,8,100]]},
+    {g:6, n:'Fit check against real parts',            w:[[13,15,0]]},
+    {g:6, n:'Print, gasket, latches, handle',          w:[[19,22,0]]},
+    {g:6, n:'Antenna mast & panel mounting',           w:[[20,24,0]]},
+    {g:6, n:'Phase 2: PETG housing, IP test',          w:[[27,32,0]]},
+    {g:7, n:'Wiring harness per netlist',              w:[[19,21,0]]},
+    {g:7, n:'Bench integration (bring-up order)',      w:[[12,15,0],[20,22,0]]},
+    {g:7, n:'Acceptance tests A–E',                    w:[[22,25,0]]},
+    {g:7, n:'Field deployment test',                   w:[[26,30,0]]},
+    {g:7, n:'Final prototype demonstration',           w:[[33,35,0]]}
   ];
-  // d = marker date, when = text shown in the tooltip, side = label side
+  var BREAKS = [13, 16, 17, 18, 28];
+  // CDP has a fixed date; M1–M8 sit mid-week in the schedule week shown (w)
   var MILESTONES = [
-    {n:'CDP',               full:'Capstone Design Proposal',    d:'2026-09-08', when:'Submitted Sep 8, 2026', done:true,  side:'r'},
-    {n:'PDR',               full:'Preliminary design review',   d:'2026-10-15', when:'Target: Oct 2026',      done:false, side:'l'},
-    {n:'CDR',               full:'Critical design review',      d:'2026-11-15', when:'Target: Nov 2026',      done:false, side:'r'},
-    {n:'Subsystems',  full:'Subsystem milestones',        d:'2026-12-15', when:'Target: Dec 2026',      done:false, side:'r'},
-    {n:'First demo',        full:'First integration & demo',    d:'2027-01-15', when:'Target: Jan 2027',      done:false, side:'r'}
+    {n:'CDP', full:'Capstone Design Proposal', d:D('2026-09-08'), when:'Submitted Sep 8, 2026', done:true},
+    {n:'M1', full:'Milestone M1', w:12}, {n:'M2', full:'Milestone M2', w:14}, {n:'M3', full:'Milestone M3', w:15},
+    {n:'M4', full:'Milestone M4', w:19}, {n:'M5', full:'Milestone M5', w:22}, {n:'M6', full:'Milestone M6', w:25},
+    {n:'M7', full:'Milestone M7', w:30}, {n:'M8', full:'Milestone M8', w:34}
   ];
 
   var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -810,7 +1032,15 @@ footer a:hover{color:var(--accent); transform:translateX(3px)}
   function pct(t){ return Math.max(0, Math.min(100, (t - START) / SPAN * 100)); }
   function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function status(p){ return p >= 100 ? 'Complete' : (p > 0 ? 'In progress · ' + p + '%' : 'Planned'); }
-  function weeks(s, e){ return Math.max(1, Math.round((e - s + DAY) / (7 * DAY))); }
+  function bs(b){ return wk(b[0]); }                 // block start (Monday)
+  function be(b){ return wk(b[1]) + 4 * DAY; }       // block end (Friday)
+  function nwk(b){ return b[1] - b[0] + 1; }
+  function taskPct(k){ var t = 0, d = 0; k.w.forEach(function(b){ t += nwk(b); d += nwk(b) * b[2] / 100; }); return Math.round(d / t * 100); }
+  function taskWeeks(k){ return k.w.reduce(function(a, b){ return a + nwk(b); }, 0); }
+  function wkList(k){ return k.w.map(function(b){ return b[0] === b[1] ? String(b[0]) : b[0] + '–' + b[1]; }).join(', '); }
+  MILESTONES.forEach(function(k){
+    if (k.w){ k.d = wk(k.w) + 2 * DAY; k.when = 'Week ' + k.w + ' · week of ' + fmtY(wk(k.w)); k.done = false; }
+  });
 
   var body = document.getElementById('g-body');
   var tip = document.getElementById('g-tip');
@@ -830,44 +1060,50 @@ footer a:hover{color:var(--accent); transform:translateX(3px)}
   }
   html += '<div class="g-row head"><div class="g-lab"><span>Task</span></div><div class="g-trk">' + months + '</div></div>';
 
-  // milestone row
+  // milestone row (labels alternate above / below so close milestones don't collide)
   var ms = '';
   MILESTONES.forEach(function(k, i){
-    var x = pct(D(k.d));
-    ms += '<div class="g-ms ' + (k.done ? '' : 'up ') + (k.side === 'l' ? 'l' : '') + '" style="left:' + x + '%"><span class="d"></span><span class="t">' + esc(k.n) + '</span></div>';
+    var x = pct(k.d);
+    ms += '<div class="g-ms ' + (k.done ? '' : 'up ') + (i % 2 ? 'b' : 'a') + '" style="left:' + x + '%"><span class="d"></span><span class="t">' + esc(k.n) + '</span></div>';
     ms += '<div class="g-hit ms-hit" tabindex="0" data-k="m' + i + '" style="left:' + x + '%" aria-label="' + esc(k.full + '. ' + k.when) + '"></div>';
   });
   html += '<div class="g-row grp"><div class="g-lab"><b>Milestones</b></div><div class="g-trk"></div></div>';
-  html += '<div class="g-row task"><div class="g-lab"><span>Design reviews &amp; demo</span></div><div class="g-trk">' + ms + '</div></div>';
+  html += '<div class="g-row task msr"><div class="g-lab"><span>Proposal &amp; milestones M1–M8</span></div><div class="g-trk">' + ms + '</div></div>';
 
   GROUPS.forEach(function(gr, gi){
     html += '<div class="g-row grp" style="--c:var(--g' + (gi+1) + ')"><div class="g-lab"><span class="g-sw" style="flex-shrink:0"></span><b>' + gr.id + '.0 ' + esc(gr.name) + '</b><em>' + esc(gr.owner) + '</em></div><div class="g-trk"></div></div>';
     TASKS.forEach(function(k, ti){
       if (k.g !== gi + 1) return;
-      var s = D(k.s), e = D(k.e) + DAY;
-      var l = pct(s), w = pct(e) - l;
-      html += '<div class="g-row task" style="--c:var(--g' + k.g + ')"><div class="g-lab" title="' + esc(k.n) + '"><span>' + esc(k.n) + '</span></div><div class="g-trk">' +
-        '<div class="g-hit" tabindex="0" data-k="t' + ti + '" style="left:' + l + '%; width:' + w + '%; min-width:12px" aria-label="' + esc(gr.id + '.0 ' + gr.name + ': ' + k.n + ', ' + fmt(s) + ' to ' + fmt(e - DAY) + ', ' + status(k.p)) + '">' +
-        '<div class="g-bar-m"><i class="' + (k.p >= 100 ? 'full' : '') + '" style="width:' + k.p + '%"></i></div></div></div></div>';
+      var bars = '';
+      k.w.forEach(function(b, bi){
+        var s = bs(b), e = be(b) + DAY;
+        var l = pct(s), w = pct(e) - l;
+        bars += '<div class="g-hit" tabindex="0" data-k="t' + ti + '.' + bi + '" style="left:' + l + '%; width:' + w + '%; min-width:12px" aria-label="' + esc(gr.id + '.0 ' + gr.name + ': ' + k.n + ', ' + fmt(s) + ' to ' + fmt(be(b)) + ', ' + status(b[2])) + '">' +
+          '<div class="g-bar-m"><i class="' + (b[2] >= 100 ? 'full' : '') + '" style="width:' + b[2] + '%"></i></div></div>';
+      });
+      html += '<div class="g-row task" style="--c:var(--g' + k.g + ')"><div class="g-lab" title="' + esc(k.n) + '"><span>' + esc(k.n) + '</span></div><div class="g-trk">' + bars + '</div></div>';
     });
   });
 
+  var off = '';
+  BREAKS.forEach(function(n){ off += '<span class="g-off" style="left:' + pct(wk(n)) + '%; width:' + (pct(wk(n) + WEEK) - pct(wk(n))) + '%"></span>'; });
   var now = Date.now();
   var today = (now >= START && now <= END) ? '<span class="g-today" style="left:' + pct(now) + '%"><i>Today</i></span>' : '';
-  html += '<div class="g-overlay">' + grid + today + '</div>';
+  html += '<div class="g-overlay">' + off + grid + today + '</div>';
   body.innerHTML = html;
 
   // table view
-  var rows = '<caption>All scheduled work · progress as of the Week 5 report</caption><thead><tr><th>WBS</th><th>Task</th><th>Owner</th><th>Start</th><th>End</th><th>Weeks</th><th>Status</th></tr></thead><tbody>';
+  var rows = '<caption>All scheduled work · progress as of the Week 10 report (Nov 13)</caption><thead><tr><th>WBS</th><th>Task</th><th>Owner</th><th>Weeks</th><th>Dates</th><th>Status</th></tr></thead><tbody>';
   MILESTONES.forEach(function(k){
-    rows += '<tr><td class="n">◆</td><td class="t">' + esc(k.full) + '</td><td>Team</td><td class="d" colspan="2">' + esc(k.when) + '</td><td class="d">—</td><td>' + (k.done ? '✓ Complete' : '○ Upcoming') + '</td></tr>';
+    rows += '<tr><td class="n">◆</td><td class="t">' + esc(k.full) + '</td><td>Team</td><td class="d">' + (k.w ? k.w : '2') + '</td><td class="d">' + esc(k.when) + '</td><td>' + (k.done ? '✓ Complete' : '○ Scheduled') + '</td></tr>';
   });
   GROUPS.forEach(function(gr, gi){
     var n = 0;
     TASKS.forEach(function(k){
       if (k.g !== gi + 1) return; n++;
-      var s = D(k.s), e = D(k.e);
-      rows += '<tr><td class="n"><span class="g-sw" style="--c:var(--g' + k.g + ')"></span>' + gr.id + '.' + n + '</td><td class="t">' + esc(k.n) + '</td><td>' + esc(gr.owner) + '</td><td class="d">' + fmtY(s) + '</td><td class="d">' + fmtY(e) + '</td><td class="d">' + weeks(s, e) + '</td><td>' + (k.p >= 100 ? '✓ ' : (k.p > 0 ? '◐ ' : '○ ')) + status(k.p) + '</td></tr>';
+      var p = taskPct(k);
+      var dates = k.w.map(function(b){ return fmt(bs(b)) + ' – ' + fmtY(be(b)); }).join('<br>');
+      rows += '<tr><td class="n"><span class="g-sw" style="--c:var(--g' + k.g + ')"></span>' + gr.id + '.' + n + '</td><td class="t">' + esc(k.n) + '</td><td>' + esc(gr.owner) + '</td><td class="d">' + wkList(k) + '</td><td class="d">' + dates + '</td><td>' + (p >= 100 ? '✓ ' : (p > 0 ? '◐ ' : '○ ')) + status(p) + '</td></tr>';
     });
   });
   document.getElementById('g-table').innerHTML = rows + '</tbody>';
@@ -881,17 +1117,18 @@ footer a:hover{color:var(--accent); transform:translateX(3px)}
 
   // tooltip
   function content(key){
-    var i = +key.slice(1);
     if (key.charAt(0) === 'm'){
-      var k = MILESTONES[i];
-      return '<b>' + esc(k.full) + '</b><div class="r"><span>Milestone</span><span>' + esc(k.when) + '</span></div><div class="r"><span>Status</span><span>' + (k.done ? 'Complete' : 'Upcoming') + '</span></div>';
+      var k = MILESTONES[+key.slice(1)];
+      return '<b>' + esc(k.full) + '</b><div class="r"><span>' + (k.w ? 'Target' : 'Date') + '</span><span>' + esc(k.when) + '</span></div><div class="r"><span>Status</span><span>' + (k.done ? 'Complete' : 'Scheduled') + '</span></div>';
     }
-    var t = TASKS[i], g = GROUPS[t.g - 1], s = D(t.s), e = D(t.e);
+    var ix = key.slice(1).split('.'), t = TASKS[+ix[0]], b = t.w[+ix[1]], g = GROUPS[t.g - 1];
+    var s = bs(b), e = be(b);
     return '<b>' + esc(t.n) + '</b>' +
       '<div class="r"><span>' + t.g + '.0 ' + esc(g.name) + '</span><span>' + esc(g.owner) + '</span></div>' +
-      '<div class="r"><span>Dates</span><span>' + fmt(s) + ' – ' + fmtY(e) + '</span></div>' +
-      '<div class="r"><span>Duration</span><span>' + weeks(s, e) + (weeks(s, e) === 1 ? ' week' : ' weeks') + '</span></div>' +
-      '<div class="r"><span>Status</span><span>' + status(t.p) + '</span></div>';
+      '<div class="r"><span>' + (t.w.length > 1 ? 'This block' : 'Dates') + '</span><span>' + fmt(s) + ' – ' + fmtY(e) + '</span></div>' +
+      '<div class="r"><span>Schedule weeks</span><span>' + wkList(t) + '</span></div>' +
+      '<div class="r"><span>Duration</span><span>' + taskWeeks(t) + (taskWeeks(t) === 1 ? ' week' : ' weeks') + '</span></div>' +
+      '<div class="r"><span>Status</span><span>' + status(taskPct(t)) + '</span></div>';
   }
   function place(x, y){
     var r = tip.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
@@ -918,6 +1155,122 @@ footer a:hover{color:var(--accent); transform:translateX(3px)}
   window.addEventListener('scroll', hide, {passive:true});
 })();
 </script>
+
+<!-- BUILD PROGRESS -->
+<section class="band alt" id="updates">
+  <div class="wrap split">
+    <div class="rail reveal">
+      <span class="mono kicker">Build Progress</span>
+      <p class="note">Weeks 6–10 from the team notebook, newest first. Weeks 1–5 are on the <a href="weekly.html">weekly status page</a>.</p>
+    </div>
+    <div>
+      <h2 class="reveal">Where the prototype stands</h2>
+      <p class="lede reveal" style="--d:60ms">
+        Parts are in hand, assembly has started in the Embedded Lab, and the software for both the radio and the ESP32 Wi-Fi bridge is written and compiling. Next comes flashing the radio, wiring the ESP32 to it, and sending the first messages between two nodes.
+      </p>
+
+      <div class="card next reveal" style="--d:100ms; margin-top:32px">
+        <span class="tag">Up next &middot; from the Week 10 entry</span>
+        <h3>First messages across the mesh</h3>
+        <ul class="ticks">
+          <li>Update the radio's firmware, run the setup script, and load the program onto the ESP32</li>
+          <li>Remove the GPS module, solder a header onto the radio board's J10 pins, and connect the ESP32 to the radio with three wires</li>
+          <li>Send and receive test messages using a second Meshtastic node</li>
+          <li>Order the 2.4 GHz antenna for the ESP32 and the remaining power parts</li>
+          <li>Keep mounting parts in the enclosure, and measure the antennas before the first range tests</li>
+        </ul>
+      </div>
+
+      <ol class="log">
+        <li class="card reveal">
+          <span class="when">Week 10 &middot; November 13, 2026</span>
+          <h3>Software written for the radio and the Wi-Fi bridge</h3>
+          <ul class="ticks">
+            <li>The RAK4631 runs the standard Meshtastic firmware, so the radio needs no custom code. Setup scripts set its region to US, give it a name, turn off GPS (the GPS module uses the serial line the ESP32 needs), switch on the Serial Module in TEXTMSG mode at 38400 baud, and turn on temperature, humidity, and pressure readings from the sensor modules.</li>
+            <li>The ESP32 program creates a Wi-Fi hotspot called &ldquo;MeshBeacon-Setup.&rdquo; Joining it opens a message page automatically, so users can read messages from the mesh and send their own without installing an app or typing an address.</li>
+            <li>The Meshtastic source code showed that the radio sends a message once the serial line goes quiet for 250&nbsp;ms, not when it sees a new line. The ESP32 now sends messages without a line ending and waits one second between them.</li>
+            <li>The ESP32 also reads the main battery voltage through the INA219 and sends a low-battery warning over the mesh if the battery stays below 12.0&nbsp;V for one minute. The program compiles and uses about 74% of the ESP32's program memory.</li>
+            <li>This entry also added the enclosure renders, the system block diagram, the two-semester schedule, and the predicted-range model shown in the Approach and Schedule sections.</li>
+          </ul>
+        </li>
+        <li class="card reveal">
+          <span class="when">Week 9 &middot; November 6, 2026</span>
+          <h3>Parts checked, two wiring problems caught early</h3>
+          <ul class="ticks">
+            <li>Checked the RAKwireless order against the packing list: the WisMesh RAK4631 Starter Kit (RAK19007 base board, RAK4631 core, RAK12501 GPS module, RAK1904 accelerometer, and a 915&nbsp;MHz antenna) plus the RAK1901 temperature/humidity and RAK1902 pressure sensors. Also on hand: the ESP32, jumper wires, a 12&nbsp;V to USB-A/USB-C charging module, the rocker switch, and two lever-nut connectors for the ground connections.</li>
+            <li>The starter kit came assembled with the core, GPS module, and accelerometer installed, which leaves two open slots for the sensors.</li>
+            <li>Problem 1: the ESP32 is the &ldquo;U&rdquo; version, which has no built-in Wi-Fi antenna, so a separate 2.4&nbsp;GHz antenna is needed.</li>
+            <li>Problem 2: the GPS module and the ESP32 both use the same serial line to talk to the radio. To avoid garbled data, the GPS module comes off before the ESP32 is connected.</li>
+            <li>Test order, so each part is checked on its own: radio over USB in the Meshtastic app &rarr; web page on the ESP32 by itself &rarr; ESP32 to radio with three wires &rarr; battery and solar last, once those parts arrive.</li>
+          </ul>
+        </li>
+        <li class="card reveal">
+          <span class="when">Week 8 &middot; October 30, 2026</span>
+          <h3>Physical assembly begins in the Embedded Lab</h3>
+          <ul class="ticks">
+            <li>Organized the parts Sean ordered and worked out where the WisBlock board, LoRa antenna, rocker switch, and USB-C connector go inside the enclosure.</li>
+            <li>Laid out the wiring, placed the hinges, latches, and screws that secure the enclosure, and decided which connections need soldering and how to keep the wiring organized.</li>
+            <li>Planned measurements of each radio part, including the aftermarket antenna, to check impedance matching before testing the radio.</li>
+          </ul>
+        </li>
+        <li class="card reveal">
+          <span class="when">Week 7 &middot; October 23, 2026</span>
+          <h3>First parts arrive</h3>
+          <ul class="ticks">
+            <li>The first Amazon batch arrived. Sean checked the antenna, ESP32 boards, and power parts with a DC power supply and a multimeter.</li>
+            <li>RAKwireless flagged a ZIP-code error in the delivery address. Sean corrected it by email and the mesh radio shipped.</li>
+            <li>$198 of the ECE-matched budget remained, and the team planned a formal request for more parts.</li>
+          </ul>
+        </li>
+        <li class="card reveal">
+          <span class="when">Week 6 &middot; October 16, 2026</span>
+          <h3>Parts ordered for the first build</h3>
+          <ul class="ticks">
+            <li>Sean ordered all the components for the initial build (itemized below).</li>
+            <li>Build plan: check that every part arrived &rarr; assemble the WisBlock parts, including the RAK4631 and GPS module &rarr; power up and confirm the Meshtastic firmware works &rarr; test messaging with another Meshtastic device &rarr; check the GPS and sensor data &rarr; document problems and fix them before moving on.</li>
+            <li>Sean's lab in Wilmore was considered as a place to assemble and test the prototype.</li>
+          </ul>
+        </li>
+      </ol>
+
+      <h3 class="reveal" style="margin-top:48px; font-size:1.3rem">First-build parts &amp; spending</h3>
+      <div class="grid g2 reveal" style="--d:60ms; margin-top:20px; align-items:start">
+        <div class="card">
+          <span class="tag">RAKwireless order</span>
+          <h3>$60.20</h3>
+          <table class="parts">
+            <tr><td>WisBlock Meshtastic starter kit</td><td class="p">$42.99</td></tr>
+            <tr><td>RAK1902 pressure sensor</td><td class="p">$4.30</td></tr>
+            <tr><td>RAK1901 temperature &amp; humidity sensor</td><td class="p">$4.60</td></tr>
+            <tr><td>Shipping</td><td class="p">$8.31</td></tr>
+            <tr class="sum"><td>Total</td><td class="p">$60.20</td></tr>
+          </table>
+        </div>
+        <div class="card">
+          <span class="tag">Amazon order</span>
+          <h3>$138.54</h3>
+          <table class="parts">
+            <tr><td>915 MHz LoRa antenna</td><td class="p">$33.20</td></tr>
+            <tr><td>ESP32-DevKit (2)</td><td class="p">$15.19</td></tr>
+            <tr><td>INA219 current/voltage sensor (5)</td><td class="p">$10.99</td></tr>
+            <tr><td>22 AWG solid wire</td><td class="p">$10.66</td></tr>
+            <tr><td>Latches</td><td class="p">$9.99</td></tr>
+            <tr><td>USB-C passthrough</td><td class="p">$9.99</td></tr>
+            <tr><td>Buck converter</td><td class="p">$9.50</td></tr>
+            <tr><td>Silicone seal strip</td><td class="p">$7.39</td></tr>
+            <tr><td>SMA bulkhead adapter</td><td class="p">$6.90</td></tr>
+            <tr><td>M2/M3/M4 screw kit</td><td class="p">$5.99</td></tr>
+            <tr><td>Hinges</td><td class="p">$4.49</td></tr>
+            <tr><td>Rocker switch</td><td class="p">$3.98</td></tr>
+            <tr><td>Subtotal</td><td class="p">$128.27</td></tr>
+            <tr class="sum"><td>Total with tax</td><td class="p">$138.54</td></tr>
+          </table>
+        </div>
+      </div>
+      <p class="body-copy reveal">Together the two orders came to $198.74. As of Week 10, the ESP32's 2.4&nbsp;GHz antenna and the remaining power parts are still to be ordered.</p>
+    </div>
+  </div>
+</section>
 
 <!-- TEAM -->
 <section class="band" id="team">
@@ -983,7 +1336,7 @@ footer a:hover{color:var(--accent); transform:translateX(3px)}
           <div class="info">
             <h3>Mia Haefner</h3>
             <div class="role">Mesh Network (Phone Connectivity) &middot; ECE</div>
-            <p class="bio">Counterfeit IC research under Dr. Guin. Business Engineering Technology capstone team lead. Soldering and network development experience including network security, router configuration, and maintenance. VP of Operations for Auburn's Campus Kitchen — manages 100+ people and feeds the Auburn-Opelika area. Will get a phone talking to the node over Bluetooth, run real-world range tests around Auburn/Opelika, and document pairing steps for field use.</p>
+            <p class="bio">Counterfeit IC research under Dr. Guin. Business Engineering Technology capstone team lead. Soldering and network development experience including network security, router configuration, and maintenance. VP of Operations for Auburn's Campus Kitchen — manages 100+ people and feeds the Auburn-Opelika area. Building the ESP32 Wi-Fi bridge and message page that let any phone talk to the mesh, then running real-world range tests around Auburn/Opelika and writing the field user guide.</p>
           </div>
         </article>
       </div>
@@ -1037,6 +1390,7 @@ footer a:hover{color:var(--accent); transform:translateX(3px)}
           <li><a href="#resources">Resources &amp; SMEs</a></li>
           <li><a href="#wbs">Work breakdown</a></li>
           <li><a href="#schedule">Schedule</a></li>
+          <li><a href="#updates">Build progress</a></li>
           <li><a href="#team">Team</a></li>
           <li><a href="#documents">Documents</a></li>
         </ul>
@@ -1095,7 +1449,7 @@ footer a:hover{color:var(--accent); transform:translateX(3px)}
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setMenu(false); });
 
   function moveIndicator(el){
-    if (!el || window.innerWidth <= 940){ indicator.style.opacity = 0; return; }
+    if (!el || window.innerWidth <= 1080){ indicator.style.opacity = 0; return; }
     indicator.style.width = el.offsetWidth + 'px';
     indicator.style.transform = 'translateX(' + el.offsetLeft + 'px)';
     indicator.style.opacity = 1;
